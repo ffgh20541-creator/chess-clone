@@ -59,8 +59,11 @@ server/            Express + Socket.io + Prisma
 
 ## Деплой
 
-Инструкция для бесплатного хостинга — в [DEPLOY.md](DEPLOY.md) (Render.com/Koyeb, один сервис,
-Blueprint в `render.yaml`). Локальная проверка production-режима:
+Пошаговая инструкция для бесплатного хостинга — в [DEPLOY.md](DEPLOY.md):
+**Render.com** (один сервис, Blueprint в `render.yaml`) + **бесплатный Postgres от Neon**
+(рейтинг и история переживают перезапуски). Локальная разработка остаётся на SQLite.
+
+Локальная проверка production-режима:
 
 ```bash
 npm run build && npm start   # http://localhost:3001 — сервер раздаёт клиент

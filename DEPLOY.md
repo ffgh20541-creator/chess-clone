@@ -1,40 +1,65 @@
 # Деплой на бесплатный хостинг
 
 Приложение деплоится **одним сервисом**: Node-сервер (Express + Socket.io) раздаёт
-собранный клиент и работает с SQLite. Отдельный хостинг для клиента не нужен.
+собранный клиент и подключается к PostgreSQL (Neon). Отдельный хостинг для клиента не нужен.
 
-## Вариант 1 — Render.com (рекомендуется)
+## Пошагово (≈10 минут)
 
-1. Залейте репозиторий на GitHub (публичный или приватный).
-2. На [render.com](https://render.com) зарегистрируйтесь (бесплатно, без карты).
-3. **New → Blueprint** → укажите репозиторий → Render сам прочитает `render.yaml`
-   и создаст сервис (бесплатный тариф `plan: free`, `JWT_SECRET` сгенерируется автоматически).
-4. Через 3–5 минут приложение будет доступно по адресу
-   `https://chess-clone.onrender.com` (или вашему имени).
+### 1. Репозиторий на GitHub
 
-**Ручной вариант** (New → Web Service):
-- Runtime: **Node**
-- Build Command:
-  ```
-  npm --prefix client install && npm --prefix client run copy:engine && npm --prefix client run sounds && npm --prefix client run build && npm --prefix server install && npm --prefix server run db:push && npm --prefix server run build
-  ```
-- Start Command: `npm --prefix server run start`
-- Environment: `JWT_SECRET` — любая длинная случайная строка.
+```bash
+cd "D:\Проект шахматы"
+# создайте пустой репозиторий на github.com, затем:
+git remote add origin https://github.com/ВАШ_ЛОГИН/chess-clone.git
+git push -u origin master
+```
 
-## Вариант 2 — Koyeb.com
+### 2. База данных — Neon (бесплатный Postgres)
 
-Аналогично: Create App → из GitHub-репозитория, Builder «Buildpack», те же команды
-сборки/запуска, тариф Instance «Free».
+1. Зарегистрируйтесь на [neon.tech](https://neon.tech) (без карты).
+2. **Create project** (регион — любой, например Europe/Frankfurt).
+3. На дашборде проекта скопируйте **Connection string** — он вида
+   `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`.
+   ⚠ Берите **Direct**-строку (галочка «Connection pooling» выключена).
+
+### 3. Render — сам деплой
+
+1. Зарегистрируйтесь на [render.com](https://render.com) (можно через GitHub-аккаунт).
+2. **New → Blueprint** → выберите репозиторий `chess-clone`.
+3. Render прочитает `render.yaml`. При создании сервиса появится поле **DATABASE_URL** —
+   вставьте строку из Neon. `JWT_SECRET` сгенерируется сам.
+4. **Apply** → через 5–10 минут приложение доступно на
+   `https://chess-clone.onrender.com`.
+
+Сборка на Render проходит так: копирует Stockfish + звуки → собирает клиент →
+генерирует Prisma-клиент по Postgres-схеме (`db:generate:pg`) → создаёт таблицы
+(`db:push:pg`) → собирает сервер. **Рейтинг и история переживают перезапуски** —
+данные живут в Neon.
+
+### Проверка после деплоя
+
+- `/api/health` → `{"ok":true,"db":"ok",...}`
+- Зарегистрируйте пару аккаунтов → сыграйте рейтинговую партию → проверьте `/leaderboard` и «Историю».
 
 ## Ограничения бесплатных тарифов
 
 | Ограничение | Как проявляется | Что делать |
 |---|---|---|
-| Засыпание (15 мин без трафика) | Первый запрос через ~30–60 с | Норма для демо; «разбудит» любой заход |
-| Эфемерный диск | SQLite (`dev.db`) и аккаунты сбрасываются при каждом деплое/перезапуске | Для долговечного рейтинга подключите бесплатный Postgres (например, [Neon](https://neon.tech)): в `server/prisma/schema.prisma` смените `provider = "postgresql"`, задайте `DATABASE_URL` и выполните `prisma db push` |
-| Холодная сборка | ~5–10 минут с установкой Stockfish (161 МБ) | Норма |
+| Засыпание Render (15 мин без трафика) | Первый запрос ~30–60 с | Норма для демо; «будит» любой заход |
+| Холодная сборка | ~5–10 минут (Stockfish 161 МБ) | Норма |
+| Neon free | База приостанавливается при простое | Просыпается автоматически при запросе |
 
-## Проверка перед деплоем (локальный production-режим)
+## Локальная разработка — без изменений
+
+Dev-режим (`npm run dev`) использует SQLite (`server/prisma/dev.db`) — никакой настройки не нужно.
+Проверить Postgres-путь локально (по желанию): положите строку Neon в `server/.env` →
+
+```bash
+echo 'DATABASE_URL=postgresql://...' > server/.env
+npm --prefix server run db:push:pg
+```
+
+## Проверка production-режима локально (SQLite)
 
 ```bash
 npm run build     # сборка client и server

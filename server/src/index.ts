@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import http from 'node:http';

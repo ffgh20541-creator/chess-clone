@@ -1,0 +1,54 @@
+// Схема для продакшена: PostgreSQL (например, бесплатный Neon).
+// Локальная разработка использует schema.prisma (SQLite) — они идентичны по моделям.
+//
+// Строка подключения задаётся переменной окружения DATABASE_URL
+// (на Render — в настройках сервиса, локально — в server/.env).
+// На Neon берите Direct-строку (без галочки Connection pooling).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  rating       Int      @default(800)
+  wins         Int      @default(0)
+  losses       Int      @default(0)
+  draws        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  gamesAsWhite Game[] @relation("GameWhite")
+  gamesAsBlack Game[] @relation("GameBlack")
+}
+
+model Game {
+  id                String    @id @default(cuid())
+  status            String    @default("active") // active | finished | aborted
+  pgn               String    @default("") // партия в формате PGN
+  result            String? // "1-0" | "0-1" | "1/2-1/2"
+  reason            String? // checkmate | resignation | timeout | draw-agreed | stalemate | insufficient-material | threefold-repetition | fifty-move-rule | abandoned
+  timeControl       String // "1+0" | "3+0" | "3+2" | "10+0"
+  whiteId           String
+  blackId           String
+  white             User      @relation("GameWhite", fields: [whiteId], references: [id])
+  black             User      @relation("GameBlack", fields: [blackId], references: [id])
+  whiteRatingBefore Int?
+  blackRatingBefore Int?
+  whiteRatingDelta   Int?
+  blackRatingDelta   Int?
+  startedAt         DateTime  @default(now())
+  endedAt           DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([status])
+  @@index([whiteId, endedAt])
+  @@index([blackId, endedAt])
+}

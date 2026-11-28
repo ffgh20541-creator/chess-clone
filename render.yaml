@@ -1,22 +1,26 @@
 # Blueprint для Render.com (бесплатный тариф).
 # Использование: залейте репозиторий на GitHub → render.com → New → Blueprint → укажите репозиторий.
+# DATABASE_URL вводится вручную при создании сервиса (строка подключения Neon, Direct, без пуллинга).
 services:
   - type: web
     name: chess-clone
     runtime: node
     plan: free
-    # Сборка: движок+звуки → клиент → БД → сервер
+    # Сборка: движок+звуки → клиент → Postgres-схема (generate+push) → сервер
     buildCommand: >-
       npm --prefix client install &&
       npm --prefix client run copy:engine &&
       npm --prefix client run sounds &&
       npm --prefix client run build &&
       npm --prefix server install &&
-      npm --prefix server run db:push &&
+      npm --prefix server run db:generate:pg &&
+      npm --prefix server run db:push:pg &&
       npm --prefix server run build
     startCommand: npm --prefix server run start
     envVars:
       - key: JWT_SECRET
         generateValue: true
+      - key: DATABASE_URL
+        sync: false
       - key: NODE_VERSION
         value: "22"
