@@ -18,10 +18,15 @@
 
 ```bash
 npm run setup   # зависимости client+server, копирование Stockfish, инициализация БД
-npm run dev     # клиент → http://localhost:5173 · сервер → http://localhost:3000
+npm run dev     # клиент → http://localhost:5173 · сервер → http://localhost:3001
 ```
 
 Vite проксирует `/api` и `/socket.io` на сервер (`client/vite.config.ts`), поэтому CORS не требуется.
+Сервер слушает порт из переменной окружения `PORT` (по умолчанию **3001**); при смене порта
+обновите `target` прокси в `client/vite.config.ts`.
+
+> Примечание для PowerShell: если команда `npm` выдаёт ошибку «выполнение скриптов отключено»,
+> запускайте через `npm.cmd run dev` или двойным кликом по `dev.cmd` в корне проекта.
 
 Полезные команды:
 

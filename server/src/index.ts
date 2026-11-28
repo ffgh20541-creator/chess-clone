@@ -38,7 +38,10 @@ io.on('connection', (socket) => {
   });
 });
 
-const PORT = Number(process.env.PORT ?? 3000);
+// По умолчанию 3001: на порту 3000 на этой машине уже работает другое приложение.
+// Порт можно переопределить переменной окружения PORT
+// (тогда поправьте target прокси в client/vite.config.ts).
+const PORT = Number(process.env.PORT ?? 3001);
 
 httpServer.listen(PORT, () => {
   console.log(`[ok] chess-server: http://localhost:${PORT}`);
