@@ -22,6 +22,7 @@ export function ResultModal({ onClose }: { onClose: () => void }) {
   const mode = useGameStore((s) => s.mode);
   const timeControl = useGameStore((s) => s.timeControl);
   const startGame = useGameStore((s) => s.startGame);
+  const resetGame = useGameStore((s) => s.resetGame);
 
   if (!outcome) return null;
 
@@ -55,6 +56,18 @@ export function ResultModal({ onClose }: { onClose: () => void }) {
           >
             Разбор партии
           </button>
+          {mode === 'bot' && (
+            <button
+              type="button"
+              onClick={() => {
+                resetGame();
+                onClose();
+              }}
+              className="rounded bg-raised px-4 py-2.5 text-sm font-semibold transition hover:bg-edge"
+            >
+              Изменить настройки
+            </button>
+          )}
           <Link
             to="/"
             className="rounded px-4 py-2.5 text-sm font-semibold text-ink-dim transition hover:text-ink"

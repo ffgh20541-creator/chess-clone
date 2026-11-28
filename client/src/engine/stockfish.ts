@@ -1,0 +1,135 @@
+import type { BotEngine, EngineMove } from './types';
+
+/** Настройки уровня сложности: UCI Skill Level (0–20) + лимиты поиска. */
+export interface LevelSetting {
+  skill: number;
+  movetimeMs: number;
+  maxDepth: number;
+}
+
+export const LEVEL_SETTINGS: Record<number, LevelSetting> = {
+  1: { skill: 0, movetimeMs: 150, maxDepth: 1 },
+  2: { skill: 1, movetimeMs: 200, maxDepth: 2 },
+  3: { skill: 3, movetimeMs: 300, maxDepth: 3 },
+  4: { skill: 5, movetimeMs: 400, maxDepth: 4 },
+  5: { skill: 7, movetimeMs: 600, maxDepth: 5 },
+  6: { skill: 9, movetimeMs: 800, maxDepth: 6 },
+  7: { skill: 12, movetimeMs: 1000, maxDepth: 8 },
+  8: { skill: 15, movetimeMs: 1200, maxDepth: 10 },
+  9: { skill: 18, movetimeMs: 1500, maxDepth: 14 },
+  10: { skill: 20, movetimeMs: 2000, maxDepth: 18 },
+};
+
+export const LEVEL_TITLES: Record<number, string> = {
+  1: 'Новичок',
+  2: 'Новичок+',
+  3: 'Любитель',
+  4: 'Любитель+',
+  5: 'Средний',
+  6: 'Средний+',
+  7: 'Хороший',
+  8: 'Сильный',
+  9: 'Эксперт',
+  10: 'Мастер',
+};
+
+interface PendingWait {
+  pattern: RegExp;
+  resolve: (line: string) => void;
+  reject: (err: Error) => void;
+}
+
+/**
+ * Обёртка над Stockfish WASM (Web Worker, протокол UCI).
+ * Команды сериализуются цепочкой промисов — одновременных `go` не бывает.
+ */
+export class StockfishEngine implements BotEngine {
+  readonly name = 'Stockfish 19 (WASM, lite-single)';
+  private worker: Worker | null = null;
+  private pending: PendingWait | null = null;
+  private chain: Promise<unknown> = Promise.resolve();
+
+  constructor(private readonly workerUrl: string) {}
+
+  /** Запускает воркер и ждёт uciok/readyok. */
+  async init(timeoutMs = 20000): Promise<void> {
+    this.worker = new Worker(this.workerUrl);
+    this.worker.onmessage = (e: MessageEvent) => {
+      const line = typeof e.data === 'string' ? e.data : '';
+      if (line && this.pending && this.pending.pattern.test(line)) {
+        this.pending.resolve(line);
+      }
+    };
+    this.worker.onerror = () => {
+      this.pending?.reject(new Error('Не удалось загрузить Stockfish WASM'));
+    };
+
+    const uci = this.waitLine(/^uciok/, timeoutMs);
+    this.send('uci');
+    await uci;
+
+    const ready = this.waitLine(/^readyok/, timeoutMs);
+    this.send('isready');
+    await ready;
+  }
+
+  bestMove(fen: string, level: number): Promise<EngineMove | null> {
+    const run = this.chain.then(() => this.runBestMove(fen, level));
+    // Очередь живёт даже при ошибке предыдущего запроса
+    this.chain = run.catch(() => undefined);
+    return run;
+  }
+
+  destroy(): void {
+    this.worker?.terminate();
+    this.worker = null;
+  }
+
+  private send(cmd: string): void {
+    this.worker?.postMessage(cmd);
+  }
+
+  /** Ожидает строку UCI, соответствующую pattern. Только один запрос одновременно. */
+  private waitLine(pattern: RegExp, timeoutMs: number): Promise<string> {
+    return new Promise((resolve, reject) => {
+      if (this.pending) {
+        reject(new Error('Движок занят'));
+        return;
+      }
+      const timer = setTimeout(() => {
+        this.pending = null;
+        reject(new Error('Таймаут: движок не ответил'));
+      }, timeoutMs);
+      this.pending = {
+        pattern,
+        resolve: (line) => {
+          clearTimeout(timer);
+          this.pending = null;
+          resolve(line);
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          this.pending = null;
+          reject(err);
+        },
+      };
+    });
+  }
+
+  private async runBestMove(fen: string, level: number): Promise<EngineMove | null> {
+    const cfg = LEVEL_SETTINGS[level] ?? LEVEL_SETTINGS[5];
+    const best = this.waitLine(/^bestmove/, cfg.movetimeMs + 20000);
+    this.send(`setoption name Skill Level value ${cfg.skill}`);
+    this.send(`position fen ${fen}`);
+    this.send(`go depth ${cfg.maxDepth} movetime ${cfg.movetimeMs}`);
+    const line = await best;
+
+    const token = line.trim().split(/\s+/)[1] ?? '';
+    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token)) return null;
+    return {
+      from: token.slice(0, 2),
+      to: token.slice(2, 4),
+      promotion: token.length === 5 ? (token[4] as 'q' | 'r' | 'b' | 'n') : undefined,
+    };
+  }
+}

@@ -40,10 +40,18 @@ interface GameStoreState {
   autoFlip: boolean;
   clock: ClockState;
   drawOfferBy: Side | null;
+  /** Конфигурация бота (режим «против компьютера») */
+  bot: { level: number; color: Side } | null;
+  /** Бот обдумывает ход */
+  botThinking: boolean;
   /** Просматриваемый полуход: 0 = начальная позиция, k = после k-го хода, history.length = «живая» */
   viewPly: number;
 
-  startGame: (mode: GameMode, tc: TimeControl, opts?: { orientation?: PieceColor }) => void;
+  startGame: (
+    mode: GameMode,
+    tc: TimeControl,
+    opts?: { orientation?: PieceColor; bot?: { level: number; color: Side } },
+  ) => void;
   makeMove: (from: Square, to: Square, promotion?: 'q' | 'r' | 'b' | 'n') => boolean;
   navigate: (delta: number) => void;
   navigateTo: (ply: number) => void;
@@ -53,6 +61,7 @@ interface GameStoreState {
   offerDraw: (side: Side) => void;
   answerDraw: (accept: boolean) => void;
   tickClock: (now: number) => void;
+  resetGame: () => void;
 }
 
 function sideToColor(side: Side): PieceColor {
@@ -104,9 +113,16 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
   autoFlip: true,
   clock: { baseSec: 180, incSec: 0, whiteMs: 180_000, blackMs: 180_000, running: null, lastTickAt: null },
   drawOfferBy: null,
+  bot: null,
+  botThinking: false,
   viewPly: 0,
 
   startGame: (mode, tc, opts) => {
+    const prev = get();
+    // Реванш в режиме бота сохраняет уровень и цвет компьютера
+    const bot = mode === 'bot' ? (opts?.bot ?? prev.bot ?? { level: 5, color: 'b' as Side }) : null;
+    const orientation =
+      opts?.orientation ?? (mode === 'bot' && prev.bot ? prev.orientation : 'white');
     const chess = new Chess();
     set({
       mode,
@@ -118,7 +134,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       history: [],
       lastMove: null,
       checkSquare: null,
-      orientation: opts?.orientation ?? 'white',
+      orientation,
       clock: {
         baseSec: tc.baseSec,
         incSec: tc.incSec,
@@ -129,12 +145,14 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       },
       drawOfferBy: null,
       viewPly: 0,
+      bot,
+      botThinking: false,
     });
   },
 
   makeMove: (from, to, promotion) => {
     const s = get();
-    if (!s.active || !s.chess || s.viewPly !== s.history.length) return false;
+    if (!s.active || !s.chess) return false;
 
     let mv: Move;
     try {
@@ -184,7 +202,8 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
         running: outcome ? null : mv.color === 'w' ? 'b' : 'w',
         lastTickAt: now,
       },
-      viewPly: s.history.length + 1,
+      // Если пользователь смотрел «живую» позицию — следуем за партией, иначе не трогаем просмотр
+      viewPly: s.viewPly === s.history.length ? s.history.length + 1 : s.viewPly,
       orientation:
         s.autoFlip && s.mode === 'local' ? (mv.color === 'w' ? 'black' : 'white') : s.orientation,
       active: !outcome,
@@ -278,6 +297,22 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       clock: { ...s.clock, [key]: 0, running: null, lastTickAt: null },
     });
     playSound('game-end');
+  },
+
+  resetGame: () => {
+    // Возврат к экрану настроек: партия сброшена, конфигурация бота сохранена
+    set((s) => ({
+      active: false,
+      outcome: null,
+      chess: null,
+      history: [],
+      lastMove: null,
+      checkSquare: null,
+      viewPly: 0,
+      drawOfferBy: null,
+      botThinking: false,
+      clock: { ...s.clock, running: null, lastTickAt: null },
+    }));
   },
 }));
 

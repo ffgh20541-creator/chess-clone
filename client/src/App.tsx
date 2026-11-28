@@ -11,11 +11,8 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/play/local" element={<GamePage />} />
-          <Route
-            path="/play/bot"
-            element={<Placeholder title="Игра против компьютера" step={3} />}
-          />
+          <Route path="/play/local" element={<GamePage setup="local" />} />
+          <Route path="/play/bot" element={<GamePage setup="bot" />} />
           <Route path="/play/online" element={<Placeholder title="Онлайн-игра" step={4} />} />
           <Route
             path="/game/:roomId"

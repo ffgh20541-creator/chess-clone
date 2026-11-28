@@ -10,6 +10,7 @@ const GLYPHS: Record<Side, Record<string, string>> = {
 interface PlayerCardProps {
   side: Side;
   name: string;
+  thinking?: boolean;
 }
 
 function capturedValue(m: MoveRecord): number {
@@ -17,7 +18,7 @@ function capturedValue(m: MoveRecord): number {
 }
 
 /** Карточка игрока: имя, съеденные фигуры, перевес в материале, часы. */
-export function PlayerCard({ side, name }: PlayerCardProps) {
+export function PlayerCard({ side, name, thinking }: PlayerCardProps) {
   const clock = useGameStore((s) => s.clock);
   const history = useGameStore((s) => s.history);
   const active = useGameStore((s) => s.active);
@@ -45,7 +46,12 @@ export function PlayerCard({ side, name }: PlayerCardProps) {
         {side === 'w' ? '♔' : '♚'}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-semibold">{name}</div>
+        <div className="truncate font-semibold">
+          {name}
+          {thinking && (
+            <span className="ml-2 animate-pulse text-xs font-semibold text-accent">думает…</span>
+          )}
+        </div>
         <div className="flex min-h-5 items-center gap-2 text-lg leading-none">
           <span className="flex" aria-label="Взятые фигуры">
             {capturedSorted.map((m) => (

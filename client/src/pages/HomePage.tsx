@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom';
 
-const OTHER_MODES = [
+const OTHER_MODES: {
+  to: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+  ready?: boolean;
+  step?: number;
+}[] = [
   {
     to: '/play/bot',
     icon: '♞',
     title: 'Против компьютера',
     subtitle: 'Stockfish WASM · уровни 1–10',
-    step: 3,
+    ready: true,
   },
   {
     to: '/play/online',
@@ -30,8 +37,8 @@ export function HomePage() {
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="text-2xl font-bold">Новая партия</h1>
       <p className="mt-1 max-w-2xl text-sm text-ink-dim">
-        Шаги 1–2 выполнены: локальные партии полностью играбельны — доска, правила, таймеры,
-        подсветки ходов и звуки. Онлайн-режим и игра против ИИ подключаются на следующих шагах.
+        Шаги 1–3 выполнены: локальные партии и игра против компьютера (Stockfish) полностью
+        играбельны. Онлайн-режим подключается на Шаге 4.
       </p>
 
       <Link

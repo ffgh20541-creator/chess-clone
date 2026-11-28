@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGameStore } from '../../store/gameStore';
+import { useGameStore, type Side } from '../../store/gameStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { Modal } from '../ui/Modal';
 
@@ -16,7 +16,7 @@ function CtrlBtn({ title, label, onClick }: { title: string; label: string; onCl
   );
 }
 
-/** Кнопки под доской: звук, разворот доски, автоповорот, ничья, сдача. */
+/** Кнопки под доской: звук, разворот доски, автоповорот, ничья, сдача, настройки. */
 export function GameControls() {
   const active = useGameStore((s) => s.active);
   const historyLength = useGameStore((s) => s.history.length);
@@ -24,10 +24,12 @@ export function GameControls() {
   const timeControl = useGameStore((s) => s.timeControl);
   const autoFlip = useGameStore((s) => s.autoFlip);
   const drawOfferBy = useGameStore((s) => s.drawOfferBy);
+  const bot = useGameStore((s) => s.bot);
   const turn = useGameStore((s) => (s.chess ? s.chess.turn() : null));
   const flipBoard = useGameStore((s) => s.flipBoard);
   const toggleAutoFlip = useGameStore((s) => s.toggleAutoFlip);
   const startGame = useGameStore((s) => s.startGame);
+  const resetGame = useGameStore((s) => s.resetGame);
   const resign = useGameStore((s) => s.resign);
   const offerDraw = useGameStore((s) => s.offerDraw);
   const answerDraw = useGameStore((s) => s.answerDraw);
@@ -36,6 +38,10 @@ export function GameControls() {
   const toggleSound = useSettingsStore((s) => s.toggleSound);
 
   const [confirmResign, setConfirmResign] = useState(false);
+
+  // Против бота сдаётся всегда человек; в локальном режиме — тот, чей ход
+  const humanSide: Side | null = bot ? (bot.color === 'w' ? 'b' : 'w') : null;
+  const resignSide: Side | null = mode === 'bot' ? humanSide : turn;
 
   return (
     <div className="flex items-center gap-2 rounded-lg bg-panel p-2">
@@ -48,56 +54,67 @@ export function GameControls() {
       {mode === 'local' && (
         <CtrlBtn
           title={autoFlip ? 'Автоповорот доски: включён' : 'Автоповорот доски: выключен'}
-          label={autoFlip ? '🔄' : '🔄'}
+          label="🔄"
           onClick={toggleAutoFlip}
         />
       )}
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        {active && mode !== 'bot' && (
+          <button
+            type="button"
+            title="Предложить ничью"
+            disabled={drawOfferBy !== null}
+            onClick={() => turn && offerDraw(turn)}
+            className="rounded bg-raised px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-edge disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            ½ Ничья
+          </button>
+        )}
         {active && (
+          <button
+            type="button"
+            title="Сдаться"
+            onClick={() => setConfirmResign(true)}
+            className="rounded bg-danger px-3 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            🏳 Сдаться
+          </button>
+        )}
+        {!active && historyLength > 0 && (
           <>
             <button
               type="button"
-              title="Предложить ничью"
-              disabled={drawOfferBy !== null}
-              onClick={() => turn && offerDraw(turn)}
-              className="rounded bg-raised px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-edge disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => resetGame()}
+              className="rounded bg-raised px-3 py-1.5 text-sm font-semibold transition hover:bg-edge"
             >
-              ½ Ничья
+              Настройки
             </button>
             <button
               type="button"
-              title="Сдаться"
-              onClick={() => setConfirmResign(true)}
-              className="rounded bg-danger px-3 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
+              onClick={() => startGame(mode, timeControl)}
+              className="rounded bg-accent px-3 py-1.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
             >
-              🏳 Сдаться
+              Новая партия
             </button>
           </>
         )}
-        {!active && historyLength > 0 && (
-          <button
-            type="button"
-            onClick={() => startGame(mode, timeControl)}
-            className="rounded bg-accent px-3 py-1.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
-          >
-            Новая партия
-          </button>
-        )}
       </div>
 
-      {confirmResign && turn && (
+      {confirmResign && resignSide && (
         <Modal onClose={() => setConfirmResign(false)}>
           <div className="text-center">
             <h2 className="text-lg font-bold">Сдаться?</h2>
             <p className="mt-2 text-sm text-ink-dim">
-              {turn === 'w' ? 'Белые' : 'Черные'} сдаются и проигрывают партию.
+              {mode === 'bot'
+                ? 'Вы сдаётесь и проигрываете партию.'
+                : `${resignSide === 'w' ? 'Белые' : 'Черные'} сдаются и проигрывают партию.`}
             </p>
             <div className="mt-5 flex justify-center gap-3">
               <button
                 type="button"
                 onClick={() => {
-                  resign(turn);
+                  resign(resignSide);
                   setConfirmResign(false);
                 }}
                 className="rounded bg-danger px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
