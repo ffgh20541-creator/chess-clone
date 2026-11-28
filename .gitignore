@@ -13,6 +13,14 @@ build/
 client/public/engine/
 client/public/sounds/
 
+# Публичный доступ (туннели) — сессионные файлы и бинарники
+.tools/
+.prod-*
+.tunnel*
+.serveo*
+PUBLIC-URL.txt
+server/.prod-*
+
 # Окружение и логи
 .env
 .env.local
