@@ -35,6 +35,9 @@ npm run typecheck   # проверка типов client и server
 npm run build       # production-сборка client и server
 ```
 
+Звуковые эффекты (`client/public/sounds/`) генерируются скриптом
+`npm --prefix client run sounds` — уже входит в `npm run setup`.
+
 ## Структура
 
 ```
@@ -49,7 +52,7 @@ server/            Express + Socket.io + Prisma
 | Шаг | Содержание | Статус |
 |---|---|---|
 | 1 | Структура, зависимости, конфигурация, БД, каркас UI | ✅ |
-| 2 | Доска (react-chessboard), правила (chess.js), таймеры, Pass & Play, звуки | ⬜ |
+| 2 | Доска (react-chessboard), правила (chess.js), таймеры, Pass & Play, звуки | ✅ |
 | 3 | Игра против Stockfish: уровни 1–10, выбор цвета | ⬜ |
 | 4 | Онлайн: Socket.io, матчмейкинг, комнаты по ссылке, чат | ⬜ |
 | 5 | Авторизация (JWT), история партий, рейтинг Эло, анализ | ⬜ |

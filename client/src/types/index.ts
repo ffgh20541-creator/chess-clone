@@ -33,6 +33,7 @@ export type GameEndReason =
   | 'checkmate'
   | 'resignation'
   | 'timeout'
+  | 'timeout-insufficient-material'
   | 'draw-agreed'
   | 'stalemate'
   | 'insufficient-material'

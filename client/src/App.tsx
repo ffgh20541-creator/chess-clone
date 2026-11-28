@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { Placeholder } from './components/layout/Placeholder';
+import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage';
 
 export default function App() {
@@ -10,10 +11,7 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route
-            path="/play/local"
-            element={<Placeholder title="Локальная партия (Pass & Play)" step={2} />}
-          />
+          <Route path="/play/local" element={<GamePage />} />
           <Route
             path="/play/bot"
             element={<Placeholder title="Игра против компьютера" step={3} />}

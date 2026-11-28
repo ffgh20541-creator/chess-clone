@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-const SMALL_MODES = [
+const OTHER_MODES = [
   {
     to: '/play/bot',
     icon: '♞',
@@ -9,11 +9,11 @@ const SMALL_MODES = [
     step: 3,
   },
   {
-    to: '/play/local',
-    icon: '♔',
-    title: 'Локальная партия',
-    subtitle: 'Pass & Play на одном экране',
-    step: 2,
+    to: '/play/online',
+    icon: '♟',
+    title: 'Играть онлайн',
+    subtitle: 'Матчмейкинг по WebSocket',
+    step: 4,
   },
   {
     to: '/history',
@@ -24,40 +24,40 @@ const SMALL_MODES = [
   },
 ];
 
-/** Лобби (Шаг 1): каркас, режимы будут подключаться по шагам. */
+/** Лобби: локальная партия уже играбельна, остальные режимы подключаются по шагам. */
 export function HomePage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="text-2xl font-bold">Новая партия</h1>
       <p className="mt-1 max-w-2xl text-sm text-ink-dim">
-        Каркас проекта создан и проверен (Шаг 1: зависимости, конфигурация, база данных).
-        Режимы игры подключаются по мере выполнения плана — на карточках указаны шаги.
+        Шаги 1–2 выполнены: локальные партии полностью играбельны — доска, правила, таймеры,
+        подсветки ходов и звуки. Онлайн-режим и игра против ИИ подключаются на следующих шагах.
       </p>
 
       <Link
-        to="/play/online"
+        to="/play/local"
         className="mt-8 block rounded-lg border border-edge bg-panel transition hover:border-accent"
       >
         <div className="flex items-center gap-6 p-6">
           <span className="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-accent text-5xl">
-            ♟
+            ♔
           </span>
           <div>
-            <div className="flex items-center gap-3 text-xl font-bold">
-              Играть онлайн
-              <span className="rounded-full bg-raised px-2 py-0.5 text-xs font-bold text-ink-dim">
-                Шаг 4
+            <div className="flex flex-wrap items-center gap-3 text-xl font-bold">
+              Локальная партия
+              <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs font-bold text-accent">
+                Готово
               </span>
             </div>
             <div className="mt-1 text-sm text-ink-dim">
-              Матчмейкинг по WebSocket: Пуля 1+0 · Блиц 3+0 и 3+2 · Рапид 10+0
+              Pass &amp; Play на одном экране: Пуля 1+0 · Блиц 3+0 и 3+2 · Рапид 10+0
             </div>
           </div>
         </div>
       </Link>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        {SMALL_MODES.map((m) => (
+        {OTHER_MODES.map((m) => (
           <Link
             key={m.to}
             to={m.to}

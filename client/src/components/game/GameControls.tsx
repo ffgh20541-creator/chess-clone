@@ -1,0 +1,147 @@
+import { useState } from 'react';
+import { useGameStore } from '../../store/gameStore';
+import { useSettingsStore } from '../../store/settingsStore';
+import { Modal } from '../ui/Modal';
+
+function CtrlBtn({ title, label, onClick }: { title: string; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      title={title}
+      onClick={onClick}
+      className="grid h-9 w-9 place-items-center rounded bg-raised text-sm text-ink transition hover:bg-edge"
+    >
+      {label}
+    </button>
+  );
+}
+
+/** Кнопки под доской: звук, разворот доски, автоповорот, ничья, сдача. */
+export function GameControls() {
+  const active = useGameStore((s) => s.active);
+  const historyLength = useGameStore((s) => s.history.length);
+  const mode = useGameStore((s) => s.mode);
+  const timeControl = useGameStore((s) => s.timeControl);
+  const autoFlip = useGameStore((s) => s.autoFlip);
+  const drawOfferBy = useGameStore((s) => s.drawOfferBy);
+  const turn = useGameStore((s) => (s.chess ? s.chess.turn() : null));
+  const flipBoard = useGameStore((s) => s.flipBoard);
+  const toggleAutoFlip = useGameStore((s) => s.toggleAutoFlip);
+  const startGame = useGameStore((s) => s.startGame);
+  const resign = useGameStore((s) => s.resign);
+  const offerDraw = useGameStore((s) => s.offerDraw);
+  const answerDraw = useGameStore((s) => s.answerDraw);
+
+  const sound = useSettingsStore((s) => s.sound);
+  const toggleSound = useSettingsStore((s) => s.toggleSound);
+
+  const [confirmResign, setConfirmResign] = useState(false);
+
+  return (
+    <div className="flex items-center gap-2 rounded-lg bg-panel p-2">
+      <CtrlBtn
+        title={sound ? 'Выключить звук' : 'Включить звук'}
+        label={sound ? '🔊' : '🔇'}
+        onClick={toggleSound}
+      />
+      <CtrlBtn title="Развернуть доску" label="⇅" onClick={flipBoard} />
+      {mode === 'local' && (
+        <CtrlBtn
+          title={autoFlip ? 'Автоповорот доски: включён' : 'Автоповорот доски: выключен'}
+          label={autoFlip ? '🔄' : '🔄'}
+          onClick={toggleAutoFlip}
+        />
+      )}
+
+      <div className="ml-auto flex items-center gap-2">
+        {active && (
+          <>
+            <button
+              type="button"
+              title="Предложить ничью"
+              disabled={drawOfferBy !== null}
+              onClick={() => turn && offerDraw(turn)}
+              className="rounded bg-raised px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-edge disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              ½ Ничья
+            </button>
+            <button
+              type="button"
+              title="Сдаться"
+              onClick={() => setConfirmResign(true)}
+              className="rounded bg-danger px-3 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
+            >
+              🏳 Сдаться
+            </button>
+          </>
+        )}
+        {!active && historyLength > 0 && (
+          <button
+            type="button"
+            onClick={() => startGame(mode, timeControl)}
+            className="rounded bg-accent px-3 py-1.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
+          >
+            Новая партия
+          </button>
+        )}
+      </div>
+
+      {confirmResign && turn && (
+        <Modal onClose={() => setConfirmResign(false)}>
+          <div className="text-center">
+            <h2 className="text-lg font-bold">Сдаться?</h2>
+            <p className="mt-2 text-sm text-ink-dim">
+              {turn === 'w' ? 'Белые' : 'Черные'} сдаются и проигрывают партию.
+            </p>
+            <div className="mt-5 flex justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  resign(turn);
+                  setConfirmResign(false);
+                }}
+                className="rounded bg-danger px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+              >
+                Сдаться
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmResign(false)}
+                className="rounded bg-raised px-4 py-2 text-sm font-semibold transition hover:bg-edge"
+              >
+                Отмена
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {drawOfferBy !== null && (
+        <Modal>
+          <div className="text-center">
+            <h2 className="text-lg font-bold">Предложение ничьей</h2>
+            <p className="mt-2 text-sm text-ink-dim">
+              {drawOfferBy === 'w' ? 'Белые' : 'Черные'} предлагают ничью. Принять?
+            </p>
+            <div className="mt-5 flex justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => answerDraw(true)}
+                className="rounded bg-accent px-4 py-2 text-sm font-semibold text-shell transition hover:bg-accent-strong"
+              >
+                Принять
+              </button>
+              <button
+                type="button"
+                onClick={() => answerDraw(false)}
+                className="rounded bg-raised px-4 py-2 text-sm font-semibold transition hover:bg-edge"
+              >
+                Отказать
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
