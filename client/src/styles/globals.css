@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/*
+  Тема в стиле Chess.com (тёмная).
+  Токены @theme генерируют утилиты Tailwind: bg-shell, bg-panel, text-ink, …
+*/
+@theme {
+  /* Палитра */
+  --color-shell: #312e2b; /* фон страницы */
+  --color-panel: #262521; /* боковая панель, шапка */
+  --color-panel-deep: #1f1e1c; /* тёмные вставки (список ходов, чат) */
+  --color-raised: #3d3a37; /* приподнятые элементы, активные кнопки */
+  --color-edge: #403d39; /* границы */
+  --color-ink: #eceae8; /* основной текст */
+  --color-ink-dim: #9b988f; /* приглушённый текст */
+  --color-accent: #81b64c; /* фирменный зелёный Chess.com */
+  --color-accent-strong: #93c45c; /* hover-зелёный */
+  --color-danger: #ca3431; /* сдача, ошибки */
+  --color-sq-light: #eeeed2; /* светлые клетки доски */
+  --color-sq-dark: #769656; /* тёмные клетки доски */
+  --color-last-move: #f7f669; /* подсветка последнего хода */
+
+  /* Моноширинный шрифт для шахматных часов */
+  --font-clock: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-shell);
+  color: var(--color-ink);
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-shell);
+}
+
+/* Аккуратный скроллбар для списка ходов и чата (Шаг 2) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-raised) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-raised);
+  border-radius: 4px;
+}

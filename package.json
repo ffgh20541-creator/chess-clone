@@ -1,0 +1,15 @@
+{
+  "name": "chess-com-clone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Клон Chess.com: онлайн-шахматы (Socket.io), игра против Stockfish, Pass&Play, анализ партий и рейтинг Эло",
+  "scripts": {
+    "setup": "npm install && npm --prefix client install && npm --prefix server install && npm --prefix client run copy:engine && npm --prefix server run db:push",
+    "dev": "concurrently -n CLIENT,SERVER -c green,cyan \"npm --prefix client run dev\" \"npm --prefix server run dev\"",
+    "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck",
+    "build": "npm --prefix client run build && npm --prefix server run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

@@ -1,0 +1,24 @@
+# Зависимости
+node_modules/
+
+# Сборка
+dist/
+build/
+
+# База данных (SQLite)
+*.db
+*.db-journal
+
+# Артефакты, генерируемые скриптами
+client/public/engine/
+client/public/sounds/
+
+# Окружение и логи
+.env
+.env.local
+*.log
+.smoke-*.log
+
+# ОС
+.DS_Store
+Thumbs.db
