@@ -19,15 +19,22 @@ import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 const LIGHT = '#eeeed2';
 const DARK = '#769656';
 
-function baseColor(square: string): string {
+export function baseColor(square: string): string {
   const file = square.charCodeAt(0) - 97; // a=0 … h=7
   const rank = Number(square[1]);
   return (file + rank) % 2 === 0 ? LIGHT : DARK;
 }
 
 /** Полупрозрачная заливка поверх базового цвета клетки (последний ход, выбор). */
-function overlayStyle(square: string, rgba: string): CSSProperties {
+export function overlayStyle(square: string, rgba: string): CSSProperties {
   return { background: `linear-gradient(${rgba}, ${rgba}), ${baseColor(square)}` };
+}
+
+/** Красное свечение — король под шахом. */
+export function checkStyle(square: string): CSSProperties {
+  return {
+    background: `radial-gradient(ellipse at center, rgba(233,4,4,0.55) 0 25%, rgba(181,0,0,0.35) 45%, transparent 68%), ${baseColor(square)}`,
+  };
 }
 
 /** Точка на клетке — возможный тихий ход. */
@@ -41,13 +48,6 @@ function dotStyle(square: string): CSSProperties {
 function ringStyle(square: string): CSSProperties {
   return {
     background: `radial-gradient(circle, transparent 0 78%, rgba(0,0,0,0.19) 79% 100%), ${baseColor(square)}`,
-  };
-}
-
-/** Красное свечение — король под шахом. */
-function checkStyle(square: string): CSSProperties {
-  return {
-    background: `radial-gradient(ellipse at center, rgba(233,4,4,0.55) 0 25%, rgba(181,0,0,0.35) 45%, transparent 68%), ${baseColor(square)}`,
   };
 }
 

@@ -80,6 +80,56 @@ export class StockfishEngine implements BotEngine {
     return run;
   }
 
+  /** Оценка позиции (сантипешки от точки зрения белых): ищем на заданную глубину. */
+  evaluate(fen: string, depth = 10): Promise<number> {
+    const run = this.chain.then(() => this.runEvaluate(fen, depth));
+    this.chain = run.catch(() => undefined);
+    return run;
+  }
+
+  private async runEvaluate(fen: string, depth: number): Promise<number> {
+    return new Promise((resolve, reject) => {
+      if (!this.worker) {
+        reject(new Error('Движок не инициализирован'));
+        return;
+      }
+      let lastCp = 0;
+      let finished = false;
+      const worker = this.worker;
+      const cleanup = () => {
+        finished = true;
+        worker.removeEventListener('message', handler);
+      };
+      const timer = setTimeout(() => {
+        if (!finished) {
+          cleanup();
+          reject(new Error('Таймаут оценки позиции'));
+        }
+      }, 30000);
+      const handler = (e: MessageEvent) => {
+        if (finished) return;
+        const line = typeof e.data === 'string' ? e.data : '';
+        if (!line) return;
+        const info = line.match(/^info .*score (cp|mate) (-?\d+)/);
+        if (info) {
+          let v = Number(info[2]);
+          if (info[1] === 'mate') v = v > 0 ? 10000 : -10000;
+          lastCp = v;
+        }
+        if (line.startsWith('bestmove')) {
+          cleanup();
+          clearTimeout(timer);
+          // UCI score — от точки зрения ходящей стороны; приводим к белым
+          const blackToMove = fen.split(' ')[1] === 'b';
+          resolve(blackToMove ? -lastCp : lastCp);
+        }
+      };
+      worker.addEventListener('message', handler);
+      this.send(`position fen ${fen}`);
+      this.send(`go depth ${depth} movetime 300`);
+    });
+  }
+
   destroy(): void {
     this.worker?.terminate();
     this.worker = null;

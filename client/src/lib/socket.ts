@@ -1,22 +1,33 @@
 import { io, type Socket } from 'socket.io-client';
+import type { ClientToServerEvents, ServerToClientEvents } from '../types/online';
+
+export const TOKEN_KEY = 'chess.token';
+export const ROOM_KEY = 'chess.room';
+
+let socket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
 
 /**
  * Единственный socket.io-клиент приложения.
- * Подключение ленивое (autoConnect: false): реально установим его
- * на Шаге 4 — при входе в онлайн-игру.
- *
- * URL не указан: соединение идёт на тот же origin, а Vite в dev-режиме
- * проксирует /socket.io на сервер (см. vite.config.ts).
+ * Без VITE_SERVER_URL соединение идёт на тот же origin:
+ * в dev-режиме Vite проксирует /socket.io на сервер (см. vite.config.ts),
+ * в production клиент раздаётся самим сервером.
  */
-let socket: Socket | null = null;
-
-export function getSocket(): Socket {
-  socket ??= io({
-    autoConnect: false,
-    auth: { token: localStorage.getItem('chess.token') },
-  });
+export function getSocket(): Socket<ServerToClientEvents, ClientToServerEvents> {
+  if (!socket) {
+    const url = import.meta.env.VITE_SERVER_URL as string | undefined;
+    socket = io(url, {
+      autoConnect: false,
+      auth: { token: localStorage.getItem(TOKEN_KEY) },
+    });
+  }
   return socket;
 }
 
-/** Токен авторизации (появится на Шаге 5). */
-export const TOKEN_KEY = 'chess.token';
+/** Перечитывает JWT (после входа/выхода) и переподключает сокет. */
+export function refreshSocketAuth(): void {
+  if (!socket) return;
+  socket.auth = { token: localStorage.getItem(TOKEN_KEY) };
+  if (socket.connected) {
+    socket.disconnect().connect();
+  }
+}

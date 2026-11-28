@@ -5,6 +5,16 @@ import { toEnginePromotion, type BotEngine, type EngineMove } from './types';
 
 const VALUES: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 
+function materialScore(chess: Chess): number {
+  let score = 0;
+  for (const row of chess.board()) {
+    for (const cell of row) {
+      if (cell) score += (cell.color === 'w' ? 1 : -1) * VALUES[cell.type];
+    }
+  }
+  return score; // с точки зрения белых
+}
+
 const DEPTH_BY_LEVEL: Record<number, number> = {
   1: 0, // почти случайно
   2: 1,
@@ -17,16 +27,6 @@ const DEPTH_BY_LEVEL: Record<number, number> = {
   9: 3,
   10: 3,
 };
-
-function materialScore(chess: Chess): number {
-  let score = 0;
-  for (const row of chess.board()) {
-    for (const cell of row) {
-      if (cell) score += (cell.color === 'w' ? 1 : -1) * VALUES[cell.type];
-    }
-  }
-  return score; // с точки зрения белых
-}
 
 function minimax(chess: Chess, depth: number, alpha: number, beta: number): number {
   if (chess.isCheckmate()) return chess.turn() === 'w' ? -100000 + depth : 100000 - depth;
@@ -85,6 +85,14 @@ export class FallbackEngine implements BotEngine {
       }
     }
     return best;
+  }
+
+  async evaluate(fen: string): Promise<number> {
+    try {
+      return materialScore(new Chess(fen));
+    } catch {
+      return 0;
+    }
   }
 
   destroy(): void {

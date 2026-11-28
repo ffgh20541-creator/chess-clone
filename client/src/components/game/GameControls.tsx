@@ -25,6 +25,7 @@ export function GameControls() {
   const autoFlip = useGameStore((s) => s.autoFlip);
   const drawOfferBy = useGameStore((s) => s.drawOfferBy);
   const bot = useGameStore((s) => s.bot);
+  const online = useGameStore((s) => s.online);
   const turn = useGameStore((s) => (s.chess ? s.chess.turn() : null));
   const flipBoard = useGameStore((s) => s.flipBoard);
   const toggleAutoFlip = useGameStore((s) => s.toggleAutoFlip);
@@ -60,7 +61,7 @@ export function GameControls() {
       )}
 
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-        {active && mode !== 'bot' && (
+        {active && (
           <button
             type="button"
             title="Предложить ничью"
@@ -68,7 +69,9 @@ export function GameControls() {
             onClick={() => turn && offerDraw(turn)}
             className="rounded bg-raised px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-edge disabled:cursor-not-allowed disabled:opacity-50"
           >
-            ½ Ничья
+            {mode === 'online' && online && drawOfferBy === online.mySide
+              ? '½ Отправлено…'
+              : '½ Ничья'}
           </button>
         )}
         {active && (
@@ -133,7 +136,8 @@ export function GameControls() {
         </Modal>
       )}
 
-      {drawOfferBy !== null && (
+      {/* В онлайне инициатор сам себе ничью не подтверждает — ждём ответ соперника */}
+      {drawOfferBy !== null && !(mode === 'online' && online && drawOfferBy === online.mySide) && (
         <Modal>
           <div className="text-center">
             <h2 className="text-lg font-bold">Предложение ничьей</h2>

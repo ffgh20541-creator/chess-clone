@@ -1,46 +1,50 @@
 import { useEffect, useState } from 'react';
 import { ChessBoard } from '../components/board/ChessBoard';
 import { BotSetup } from '../components/game/BotSetup';
+import { Chat } from '../components/game/Chat';
 import { GameControls } from '../components/game/GameControls';
 import { LocalSetup } from '../components/game/LocalSetup';
 import { MoveList } from '../components/game/MoveList';
+import { OnlineSetup } from '../components/game/OnlineSetup';
 import { PlayerCard } from '../components/game/PlayerCard';
 import { ResultModal } from '../components/game/ResultModal';
 import { useEngineGame } from '../hooks/useEngineGame';
 import { useGameClock } from '../hooks/useGameClock';
+import { useOnlineGame } from '../hooks/useOnlineGame';
+import { useAuthStore } from '../store/authStore';
 import { useGameStore, type Side } from '../store/gameStore';
 
-interface GamePageProps {
+export interface GamePageProps {
   /** Какой экран настроек показывать до начала партии. */
-  setup: 'local' | 'bot';
+  setup: 'local' | 'bot' | 'online';
+  /** Комната по ссылке (/game/:roomId). */
+  roomId?: string;
 }
 
-/**
- * Экран партии (в стиле Chess.com): доска слева, панель справа.
- * Локальный режим — Шаг 2, игра против компьютера — Шаг 3, онлайн — Шаг 4.
- */
-export function GamePage({ setup }: GamePageProps) {
+/** Экран партии (в стиле Chess.com): доска слева, панель справа. */
+export function GamePage({ setup, roomId }: GamePageProps) {
   useGameClock();
   useEngineGame();
+  useOnlineGame(setup === 'online', roomId);
 
   const active = useGameStore((s) => s.active);
   const mode = useGameStore((s) => s.mode);
   const history = useGameStore((s) => s.history);
   const orientation = useGameStore((s) => s.orientation);
   const outcome = useGameStore((s) => s.outcome);
+  const online = useGameStore((s) => s.online);
   const bot = useGameStore((s) => s.bot);
   const botThinking = useGameStore((s) => s.botThinking);
   const navigate = useGameStore((s) => s.navigate);
   const navigateTo = useGameStore((s) => s.navigateTo);
+  const authUser = useAuthStore((s) => s.user);
 
   const [resultDismissed, setResultDismissed] = useState(false);
 
-  // Новая партия снова показывает окно результата
   useEffect(() => {
     if (!outcome) setResultDismissed(false);
   }, [outcome]);
 
-  // Навигация по истории ходов стрелками клавиатуры
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') navigate(-1);
@@ -52,20 +56,30 @@ export function GamePage({ setup }: GamePageProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [navigate, navigateTo]);
 
-  // Партия не начата (или игрок выбрал другой режим) — показываем настройки
-  const desiredMode = setup === 'bot' ? 'bot' : 'local';
+  // Партия не начата (или выбран другой режим) — показываем настройки
+  const desiredMode = setup;
   if (!active && (mode !== desiredMode || history.length === 0)) {
-    return setup === 'bot' ? <BotSetup /> : <LocalSetup />;
+    if (setup === 'bot') return <BotSetup />;
+    if (setup === 'online') return <OnlineSetup />;
+    return <LocalSetup />;
   }
 
   const topSide: Side = orientation === 'white' ? 'b' : 'w';
   const bottomSide: Side = orientation === 'white' ? 'w' : 'b';
+
   const nameOf = (side: Side): string => {
+    if (mode === 'online' && online) {
+      const isMe = side === online.mySide;
+      if (isMe) return authUser ? authUser.username : 'Вы';
+      const opp = side === 'w' ? online.white : online.black;
+      return opp.rating != null ? `${opp.name} (${opp.rating})` : opp.name;
+    }
     if (mode === 'bot' && bot) {
       return side === bot.color ? `Компьютер · ур. ${bot.level}` : 'Вы';
     }
     return side === 'w' ? 'Белые' : 'Черные';
   };
+
   const isBotThinking = (side: Side): boolean =>
     mode === 'bot' && bot !== null && botThinking && side === bot.color;
 
@@ -75,17 +89,14 @@ export function GamePage({ setup }: GamePageProps) {
         <ChessBoard />
       </div>
       <aside className="flex w-full flex-col gap-3 lg:w-[360px] lg:shrink-0">
-        <PlayerCard
-          side={topSide}
-          name={nameOf(topSide)}
-          thinking={isBotThinking(topSide)}
-        />
+        <PlayerCard side={topSide} name={nameOf(topSide)} thinking={isBotThinking(topSide)} />
         <MoveList />
         <PlayerCard
           side={bottomSide}
           name={nameOf(bottomSide)}
           thinking={isBotThinking(bottomSide)}
         />
+        {mode === 'online' && <Chat />}
         <GameControls />
       </aside>
       {outcome && !resultDismissed && <ResultModal onClose={() => setResultDismissed(true)} />}

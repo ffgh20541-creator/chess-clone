@@ -29,6 +29,43 @@ export function findTimeControl(id: string): TimeControl | undefined {
 
 export type GameResult = '1-0' | '0-1' | '1/2-1/2';
 
+/** Пользователь (REST и авторизация). */
+export interface AuthUser {
+  id: string;
+  username: string;
+  rating: number;
+  wins: number;
+  losses: number;
+  draws: number;
+}
+
+/** Строка истории партий. */
+export interface MyGameRow {
+  id: string;
+  result: string | null;
+  reason: string | null;
+  timeControl: string;
+  white: string;
+  black: string;
+  myColor: 'w' | 'b';
+  myDelta: number | null;
+  endedAt: string | null;
+}
+
+/** Полная запись партии (для анализа). */
+export interface GameRecord {
+  id: string;
+  pgn: string;
+  result: string | null;
+  reason: string | null;
+  timeControl: string;
+  white: { username: string; ratingBefore: number | null };
+  black: { username: string; ratingBefore: number | null };
+  whiteRatingDelta: number | null;
+  blackRatingDelta: number | null;
+  endedAt: string | null;
+}
+
 export type GameEndReason =
   | 'checkmate'
   | 'resignation'

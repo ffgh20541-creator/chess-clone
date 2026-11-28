@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
+import { useAuthStore } from '../../store/authStore';
 
 function HeaderLink({ to, children }: { to: string; children: ReactNode }) {
   return (
@@ -16,8 +17,11 @@ function HeaderLink({ to, children }: { to: string; children: ReactNode }) {
   );
 }
 
-/** Верхняя панель в стиле Chess.com (данные пользователя появятся на Шаге 5). */
+/** Верхняя панель в стиле Chess.com. */
 export function Header() {
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+
   return (
     <header className="sticky top-0 z-40 border-b border-edge bg-panel">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
@@ -35,18 +39,39 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 text-sm font-semibold">
-          <NavLink
-            to="/login"
-            className="rounded px-3 py-1.5 text-ink-dim transition hover:text-ink"
-          >
-            Войти
-          </NavLink>
-          <NavLink
-            to="/register"
-            className="rounded bg-accent px-3 py-1.5 text-shell transition hover:bg-accent-strong"
-          >
-            Регистрация
-          </NavLink>
+          {user ? (
+            <>
+              <NavLink
+                to="/leaderboard"
+                className="rounded bg-raised px-3 py-1.5 text-ink transition hover:bg-edge"
+                title="Ваш профиль"
+              >
+                {user.username} <span className="text-ink-dim">({user.rating})</span>
+              </NavLink>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded px-3 py-1.5 text-ink-dim transition hover:text-ink"
+              >
+                Выйти
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink
+                to="/login"
+                className="rounded px-3 py-1.5 text-ink-dim transition hover:text-ink"
+              >
+                Войти
+              </NavLink>
+              <NavLink
+                to="/register"
+                className="rounded bg-accent px-3 py-1.5 text-shell transition hover:bg-accent-strong"
+              >
+                Регистрация
+              </NavLink>
+            </>
+          )}
         </div>
       </div>
     </header>

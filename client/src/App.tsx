@@ -1,10 +1,23 @@
+import { useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Header } from './components/layout/Header';
-import { Placeholder } from './components/layout/Placeholder';
+import { AnalysisPage } from './pages/AnalysisPage';
 import { GamePage } from './pages/GamePage';
+import { GameRoomPage } from './pages/GameRoomPage';
+import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { TOKEN_KEY } from './lib/socket';
+import { useAuthStore } from './store/authStore';
 
 export default function App() {
+  // Если есть токен — обновляем профиль (рейтинг мог измениться)
+  useEffect(() => {
+    if (localStorage.getItem(TOKEN_KEY)) void useAuthStore.getState().fetchMe();
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -13,21 +26,22 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/play/local" element={<GamePage setup="local" />} />
           <Route path="/play/bot" element={<GamePage setup="bot" />} />
-          <Route path="/play/online" element={<Placeholder title="Онлайн-игра" step={4} />} />
+          <Route path="/play/online" element={<GamePage setup="online" />} />
+          <Route path="/game/:roomId" element={<GameRoomPage />} />
+          <Route path="/analysis" element={<AnalysisPage />} />
+          <Route path="/analysis/:gameId" element={<AnalysisPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route
-            path="/game/:roomId"
-            element={<Placeholder title="Онлайн-партия по ссылке" step={4} />}
+            path="*"
+            element={
+              <div className="mx-auto max-w-2xl px-4 py-16 text-center text-ink-dim">
+                Страница не найдена
+              </div>
+            }
           />
-          <Route path="/analysis" element={<Placeholder title="Анализ партии" step={5} />} />
-          <Route
-            path="/analysis/:gameId"
-            element={<Placeholder title="Анализ партии" step={5} />}
-          />
-          <Route path="/history" element={<Placeholder title="История партий" step={5} />} />
-          <Route path="/leaderboard" element={<Placeholder title="Рейтинг игроков" step={5} />} />
-          <Route path="/login" element={<Placeholder title="Вход" step={5} />} />
-          <Route path="/register" element={<Placeholder title="Регистрация" step={5} />} />
-          <Route path="*" element={<Placeholder title="Страница не найдена" />} />
         </Routes>
       </main>
     </div>

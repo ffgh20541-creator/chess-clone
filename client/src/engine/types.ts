@@ -9,6 +9,8 @@ export interface BotEngine {
   readonly name: string;
   /** Лучший ход для позиции (FEN) на заданном уровне 1–10. */
   bestMove(fen: string, level: number): Promise<EngineMove | null>;
+  /** Оценка позиции в сантипешках от точки зрения белых. */
+  evaluate(fen: string, depth?: number): Promise<number>;
   destroy(): void;
 }
 

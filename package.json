@@ -7,7 +7,8 @@
     "setup": "npm install && npm --prefix client install && npm --prefix server install && npm --prefix client run copy:engine && npm --prefix client run sounds && npm --prefix server run db:push",
     "dev": "concurrently -n CLIENT,SERVER -c green,cyan \"npm --prefix client run dev\" \"npm --prefix server run dev\"",
     "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck",
-    "build": "npm --prefix client run build && npm --prefix server run build"
+    "build": "npm --prefix client run build && npm --prefix server run build",
+    "start": "npm --prefix server run start"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
