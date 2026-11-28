@@ -3,9 +3,11 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Chessboard } from 'react-chessboard';
 import { EvalBar, formatEval } from '../components/analysis/EvalBar';
-import { baseColor, overlayStyle } from '../components/board/ChessBoard';
+import { overlayStyle } from '../lib/boardStyle';
+import { getBoardTheme } from '../lib/boardThemes';
 import { getBotEngine } from '../engine';
 import { api } from '../lib/api';
+import { useSettingsStore } from '../store/settingsStore';
 
 interface AnalysisMeta {
   pgn: string;
@@ -82,14 +84,17 @@ function classify(evals: (number | null)[], k: number, color: 'w' | 'b'): Qualit
 }
 
 function AnalysisBoard({ fen, lastMove }: { fen: string; lastMove: MoveView | null }) {
+  const theme = getBoardTheme(useSettingsStore((s) => s.boardTheme));
+  const animations = useSettingsStore((s) => s.animations);
+
   const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
     const st: Record<string, CSSProperties> = {};
     if (lastMove) {
-      st[lastMove.from] = overlayStyle(lastMove.from, 'rgba(247, 246, 105, 0.41)');
-      st[lastMove.to] = overlayStyle(lastMove.to, 'rgba(247, 246, 105, 0.41)');
+      st[lastMove.from] = overlayStyle(lastMove.from, 'rgba(247, 246, 105, 0.41)', theme);
+      st[lastMove.to] = overlayStyle(lastMove.to, 'rgba(247, 246, 105, 0.41)', theme);
     }
     return st;
-  }, [lastMove]);
+  }, [lastMove, theme]);
 
   return (
     <div className="relative mx-auto w-full" style={{ maxWidth: 'min(100%, calc(100dvh - 180px))' }}>
@@ -97,11 +102,11 @@ function AnalysisBoard({ fen, lastMove }: { fen: string; lastMove: MoveView | nu
         options={{
           id: 'analysis-board',
           position: fen,
-          animationDurationInMs: 150,
+          animationDurationInMs: animations ? 150 : 0,
           allowDragging: false,
           boardStyle: { borderRadius: '4px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' },
-          darkSquareStyle: { backgroundColor: baseColor('a1') },
-          lightSquareStyle: { backgroundColor: baseColor('h1') },
+          darkSquareStyle: { backgroundColor: theme.dark },
+          lightSquareStyle: { backgroundColor: theme.light },
           squareStyles,
         }}
       />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChessBoard } from '../components/board/ChessBoard';
 import { BotSetup } from '../components/game/BotSetup';
 import { Chat } from '../components/game/Chat';
@@ -13,6 +13,7 @@ import { useGameClock } from '../hooks/useGameClock';
 import { useOnlineGame } from '../hooks/useOnlineGame';
 import { useAuthStore } from '../store/authStore';
 import { useGameStore, type Side } from '../store/gameStore';
+import { useSettingsStore } from '../store/settingsStore';
 
 export interface GamePageProps {
   /** Какой экран настроек показывать до начала партии. */
@@ -38,12 +39,35 @@ export function GamePage({ setup, roomId }: GamePageProps) {
   const navigate = useGameStore((s) => s.navigate);
   const navigateTo = useGameStore((s) => s.navigateTo);
   const authUser = useAuthStore((s) => s.user);
+  const localNames = useSettingsStore((s) => s.localNames);
 
   const [resultDismissed, setResultDismissed] = useState(false);
+  const winMarked = useRef(false);
 
+  // Новая партия снова показывает окно результата
   useEffect(() => {
-    if (!outcome) setResultDismissed(false);
+    if (!outcome) {
+      setResultDismissed(false);
+      winMarked.current = false;
+    }
   }, [outcome]);
+
+  // Ежедневная задача «выиграть партию»
+  useEffect(() => {
+    if (!outcome || winMarked.current) return;
+    winMarked.current = true;
+    const humanWon =
+      mode === 'online'
+        ? online != null &&
+          ((outcome.winner === 'white' && online.mySide === 'w') ||
+            (outcome.winner === 'black' && online.mySide === 'b'))
+        : mode === 'bot'
+          ? bot != null &&
+            ((outcome.winner === 'white' && bot.color === 'b') ||
+              (outcome.winner === 'black' && bot.color === 'w'))
+          : outcome.winner !== null;
+    if (humanWon) useSettingsStore.getState().markDaily('winGame');
+  }, [outcome, mode, online, bot]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -76,6 +100,11 @@ export function GamePage({ setup, roomId }: GamePageProps) {
     }
     if (mode === 'bot' && bot) {
       return side === bot.color ? `Компьютер · ур. ${bot.level}` : 'Вы';
+    }
+    if (mode === 'local') {
+      return side === 'w'
+        ? localNames.white.trim() || 'Белые'
+        : localNames.black.trim() || 'Черные';
     }
     return side === 'w' ? 'Белые' : 'Черные';
   };

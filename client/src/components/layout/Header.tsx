@@ -34,6 +34,7 @@ export function Header() {
 
         <nav className="ml-4 flex items-center gap-1 text-sm font-semibold">
           <HeaderLink to="/">Играть</HeaderLink>
+          <HeaderLink to="/lessons">Уроки</HeaderLink>
           <HeaderLink to="/history">История</HeaderLink>
           <HeaderLink to="/leaderboard">Рейтинг</HeaderLink>
         </nav>
@@ -72,6 +73,17 @@ export function Header() {
               </NavLink>
             </>
           )}
+          <NavLink
+            to="/settings"
+            title="Настройки"
+            className={({ isActive }) =>
+              `grid h-9 w-9 place-items-center rounded text-lg transition ${
+                isActive ? 'bg-raised text-ink' : 'text-ink-dim hover:text-ink'
+              }`
+            }
+          >
+            ⚙
+          </NavLink>
         </div>
       </div>
     </header>

@@ -13,6 +13,7 @@ export function playSound(name: SoundName): void {
     cache.set(name, audio);
   }
   audio.currentTime = 0;
+  audio.volume = useSettingsStore.getState().volume;
   void audio.play().catch(() => {
     /* политика автоплейа: звук заработает после первого клика пользователя */
   });

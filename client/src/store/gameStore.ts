@@ -1,6 +1,7 @@
 import { Chess, type Move, type Square } from 'chess.js';
 import { create } from 'zustand';
 import { playSound } from '../lib/sound';
+import { useSettingsStore } from '../store/settingsStore';
 import { TIME_CONTROLS, type GameMode, type GameOutcome, type PieceColor, type TimeControl } from '../types';
 import type { ChatMessagePayload, ClocksPayload, GameStartPayload, MovePayload, OutcomePayload, RatingPayload, Side } from '../types/online';
 
@@ -208,6 +209,10 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       ratingDelta: null,
       chat: [],
     });
+
+    // Ежедневные задачи
+    useSettingsStore.getState().markDaily('playGame');
+    if (mode === 'bot') useSettingsStore.getState().markDaily('playBot');
   },
 
   makeMove: (from, to, promotion, opts) => {
@@ -454,6 +459,9 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       ratingDelta: null,
       chat: [],
     });
+
+    // Ежедневная задача «сыграть партию»
+    useSettingsStore.getState().markDaily('playGame');
   },
 
   applyOnlineClocks: (c) => {

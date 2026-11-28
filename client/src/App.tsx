@@ -7,8 +7,12 @@ import { GameRoomPage } from './pages/GameRoomPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
+import { LessonViewPage } from './pages/LessonViewPage';
+import { LessonsPage } from './pages/LessonsPage';
 import { LoginPage } from './pages/LoginPage';
+import { PuzzlePage } from './pages/PuzzlePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { TOKEN_KEY } from './lib/socket';
 import { useAuthStore } from './store/authStore';
 
@@ -28,6 +32,10 @@ export default function App() {
           <Route path="/play/bot" element={<GamePage setup="bot" />} />
           <Route path="/play/online" element={<GamePage setup="online" />} />
           <Route path="/game/:roomId" element={<GameRoomPage />} />
+          <Route path="/lessons" element={<LessonsPage />} />
+          <Route path="/lessons/:lessonId" element={<LessonViewPage />} />
+          <Route path="/daily" element={<PuzzlePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/analysis/:gameId" element={<AnalysisPage />} />
           <Route path="/history" element={<HistoryPage />} />

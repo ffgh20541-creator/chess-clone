@@ -13,43 +13,11 @@ import {
   type PieceHandlerArgs,
   type SquareHandlerArgs,
 } from 'react-chessboard';
+import { checkStyle, dotStyle, overlayStyle, ringStyle } from '../../lib/boardStyle';
+import { getBoardTheme } from '../../lib/boardThemes';
 import { selectViewFen, useGameStore, type Side } from '../../store/gameStore';
+import { useSettingsStore } from '../../store/settingsStore';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
-
-const LIGHT = '#eeeed2';
-const DARK = '#769656';
-
-export function baseColor(square: string): string {
-  const file = square.charCodeAt(0) - 97; // a=0 … h=7
-  const rank = Number(square[1]);
-  return (file + rank) % 2 === 0 ? LIGHT : DARK;
-}
-
-/** Полупрозрачная заливка поверх базового цвета клетки (последний ход, выбор). */
-export function overlayStyle(square: string, rgba: string): CSSProperties {
-  return { background: `linear-gradient(${rgba}, ${rgba}), ${baseColor(square)}` };
-}
-
-/** Красное свечение — король под шахом. */
-export function checkStyle(square: string): CSSProperties {
-  return {
-    background: `radial-gradient(ellipse at center, rgba(233,4,4,0.55) 0 25%, rgba(181,0,0,0.35) 45%, transparent 68%), ${baseColor(square)}`,
-  };
-}
-
-/** Точка на клетке — возможный тихий ход. */
-function dotStyle(square: string): CSSProperties {
-  return {
-    background: `radial-gradient(circle, rgba(0,0,0,0.19) 0 23%, transparent 24%), ${baseColor(square)}`,
-  };
-}
-
-/** Кольцо на клетке — возможное взятие. */
-function ringStyle(square: string): CSSProperties {
-  return {
-    background: `radial-gradient(circle, transparent 0 78%, rgba(0,0,0,0.19) 79% 100%), ${baseColor(square)}`,
-  };
-}
 
 interface PromotionPending {
   from: Square;
@@ -57,12 +25,15 @@ interface PromotionPending {
   side: Side;
 }
 
-/** Доска в стиле Chess.com: зелёно-бежевая, с подсветками и превращением пешки. */
+/** Доска в стиле Chess.com: тема настраивается, подсветки, превращение пешки. */
 export function ChessBoard() {
   const fen = useGameStore(selectViewFen);
   const orientation = useGameStore((s) => s.orientation);
   const viewPly = useGameStore((s) => s.viewPly);
   const history = useGameStore((s) => s.history);
+
+  const theme = getBoardTheme(useSettingsStore((s) => s.boardTheme));
+  const animations = useSettingsStore((s) => s.animations);
 
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<PromotionPending | null>(null);
@@ -191,38 +162,47 @@ export function ChessBoard() {
   const squareStyles = useMemo(() => {
     const styles: Record<string, CSSProperties> = {};
     if (viewedLastMove) {
-      styles[viewedLastMove.from] = overlayStyle(viewedLastMove.from, 'rgba(247, 246, 105, 0.41)');
-      styles[viewedLastMove.to] = overlayStyle(viewedLastMove.to, 'rgba(247, 246, 105, 0.41)');
+      styles[viewedLastMove.from] = overlayStyle(viewedLastMove.from, 'rgba(247, 246, 105, 0.41)', theme);
+      styles[viewedLastMove.to] = overlayStyle(viewedLastMove.to, 'rgba(247, 246, 105, 0.41)', theme);
     }
     if (selected) {
-      styles[selected] = overlayStyle(selected, 'rgba(247, 246, 105, 0.61)');
+      styles[selected] = overlayStyle(selected, 'rgba(247, 246, 105, 0.61)', theme);
     }
     for (const t of legalTargets) {
-      styles[t.to] = t.capture ? ringStyle(t.to) : dotStyle(t.to);
+      styles[t.to] = t.capture ? ringStyle(t.to, theme) : dotStyle(t.to, theme);
     }
     if (viewedCheckSquare) {
-      styles[viewedCheckSquare] = checkStyle(viewedCheckSquare);
+      styles[viewedCheckSquare] = checkStyle(viewedCheckSquare, theme);
     }
     return styles;
-  }, [viewedLastMove, selected, legalTargets, viewedCheckSquare]);
+  }, [viewedLastMove, selected, legalTargets, viewedCheckSquare, theme]);
 
   const options = useMemo<ChessboardOptions>(
     () => ({
       id: 'main-board',
       position: fen,
       boardOrientation: orientation,
-      animationDurationInMs: 200,
+      animationDurationInMs: animations ? 200 : 0,
       allowDragging: true,
       allowDragOffBoard: false,
       boardStyle: { borderRadius: '4px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' },
-      darkSquareStyle: { backgroundColor: DARK },
-      lightSquareStyle: { backgroundColor: LIGHT },
+      darkSquareStyle: { backgroundColor: theme.dark },
+      lightSquareStyle: { backgroundColor: theme.light },
       squareStyles,
       canDragPiece,
       onSquareClick: handleSquareClick,
       onPieceDrop: handlePieceDrop,
     }),
-    [fen, orientation, squareStyles, canDragPiece, handleSquareClick, handlePieceDrop],
+    [
+      fen,
+      orientation,
+      animations,
+      theme,
+      squareStyles,
+      canDragPiece,
+      handleSquareClick,
+      handlePieceDrop,
+    ],
   );
 
   return (
