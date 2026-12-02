@@ -16,7 +16,7 @@ const REASON_TITLES: Record<GameEndReason, string> = {
   abandoned: 'Партия покинута',
 };
 
-/** Итоговое окно: счёт, причина, новая партия или разбор. */
+/** Итоговое окно: счёт, причина, реванш, анализ, PGN. */
 export function ResultModal({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const outcome = useGameStore((s) => s.outcome);
@@ -24,6 +24,8 @@ export function ResultModal({ onClose }: { onClose: () => void }) {
   const timeControl = useGameStore((s) => s.timeControl);
   const ratingDelta = useGameStore((s) => s.ratingDelta);
   const chess = useGameStore((s) => s.chess);
+  const online = useGameStore((s) => s.online);
+  const onlineBridge = useGameStore((s) => s.onlineBridge);
   const startGame = useGameStore((s) => s.startGame);
   const resetGame = useGameStore((s) => s.resetGame);
 
@@ -43,6 +45,19 @@ export function ResultModal({ onClose }: { onClose: () => void }) {
     navigate('/analysis', { state: { pgn } });
   };
 
+  const downloadPgn = () => {
+    const pgn = chess?.pgn() ?? '';
+    const blob = new Blob([pgn], { type: 'application/x-chess-pgn;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chess-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.pgn`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Modal onClose={onClose}>
       <div className="text-center">
@@ -58,22 +73,64 @@ export function ResultModal({ onClose }: { onClose: () => void }) {
         )}
 
         <div className="mt-6 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (mode === 'online') resetGame();
-              else startGame(mode, timeControl);
-            }}
-            className="rounded bg-accent px-4 py-2.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
-          >
-            Новая партия
-          </button>
+          {mode === 'online' ? (
+            <>
+              {online?.rematchOfferBy ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onlineBridge?.rematchAnswer(true)}
+                    className="rounded bg-accent px-4 py-2.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
+                  >
+                    Принять реванш! (вы играете {online.rematchOfferBy === 'w' ? 'чёрными' : 'белыми'})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onlineBridge?.rematchAnswer(false)}
+                    className="rounded bg-raised px-4 py-2.5 text-sm font-semibold transition hover:bg-edge"
+                  >
+                    Отклонить
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onlineBridge?.rematchOffer()}
+                  className="rounded bg-accent px-4 py-2.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
+                >
+                  Реванш (смена цветов)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => resetGame()}
+                className="rounded bg-raised px-4 py-2.5 text-sm font-semibold transition hover:bg-edge"
+              >
+                Новая партия
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => startGame(mode, timeControl)}
+              className="rounded bg-accent px-4 py-2.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
+            >
+              Новая партия
+            </button>
+          )}
           <button
             type="button"
             onClick={openAnalysis}
             className="rounded bg-raised px-4 py-2.5 text-sm font-semibold transition hover:bg-edge"
           >
             Анализ партии
+          </button>
+          <button
+            type="button"
+            onClick={downloadPgn}
+            className="rounded bg-raised px-4 py-2.5 text-sm font-semibold transition hover:bg-edge"
+          >
+            📄 Скачать PGN
           </button>
           {mode === 'bot' && (
             <button

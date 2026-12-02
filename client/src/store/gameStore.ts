@@ -35,6 +35,9 @@ export interface OnlineBridge {
   offerDraw(): void;
   answerDraw(accept: boolean): void;
   sendChat(text: string): void;
+  abort(): void;
+  rematchOffer(): void;
+  rematchAnswer(accept: boolean): void;
 }
 
 export interface OnlineInfo {
@@ -45,6 +48,8 @@ export interface OnlineInfo {
   black: { name: string; rating: number | null };
   /** Ход, отправленный на сервер и ожидающий подтверждения (оптимистичный UX) */
   pendingMove: { from: Square; to: Square; promotion?: 'q' | 'r' | 'b' | 'n' } | null;
+  /** Соперник предложил реванш */
+  rematchOfferBy: Side | null;
 }
 
 interface GameStoreState {
@@ -62,7 +67,7 @@ interface GameStoreState {
   clock: ClockState;
   drawOfferBy: Side | null;
   /** Конфигурация бота (режим «против компьютера») */
-  bot: { level: number; color: Side } | null;
+  bot: { level: number; color: Side; coach?: string } | null;
   /** Бот обдумывает ход */
   botThinking: boolean;
   /** Онлайн-партия */
@@ -71,13 +76,17 @@ interface GameStoreState {
   ratingDelta: number | null;
   onlineJoinError: string | null;
   chat: ChatMessagePayload[];
+  /** Предход (онлайн): ход, который выполнится, когда придёт ваша очередь */
+  premove: { from: Square; to: Square; promotion?: 'q' | 'r' | 'b' | 'n' } | null;
+  /** Подсказка движка (стрелка + SAN) */
+  hintMove: { from: Square; to: Square; san: string } | null;
   /** Просматриваемый полуход: 0 = начальная позиция, k = после k-го хода, history.length = «живая» */
   viewPly: number;
 
   startGame: (
     mode: GameMode,
     tc: TimeControl,
-    opts?: { orientation?: PieceColor; bot?: { level: number; color: Side } },
+    opts?: { orientation?: PieceColor; bot?: { level: number; color: Side; coach?: string } },
   ) => void;
   makeMove: (from: Square, to: Square, promotion?: 'q' | 'r' | 'b' | 'n', opts?: { remote?: boolean }) => boolean;
   navigate: (delta: number) => void;
@@ -98,6 +107,9 @@ interface GameStoreState {
   setRemoteDrawOffer: (by: Side | null) => void;
   addChatMessage: (m: ChatMessagePayload) => void;
   setOnlineJoinError: (message: string | null) => void;
+  setPremove: (m: { from: Square; to: Square; promotion?: 'q' | 'r' | 'b' | 'n' } | null) => void;
+  setHintMove: (m: { from: Square; to: Square; san: string } | null) => void;
+  setRemoteRematchOffer: (by: Side | null) => void;
 }
 
 function sideToColor(side: Side): PieceColor {
@@ -175,6 +187,8 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
   ratingDelta: null,
   onlineJoinError: null,
   chat: [],
+  premove: null,
+  hintMove: null,
   viewPly: 0,
 
   startGame: (mode, tc, opts) => {
@@ -227,7 +241,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       if (s.chess.turn() !== s.online.mySide) return false;
       if (s.online.pendingMove) return false; // ждём подтверждения предыдущего
       const pending = { from, to, promotion };
-      set({ online: { ...s.online, pendingMove: pending } });
+      set({ online: { ...s.online, pendingMove: pending }, premove: null, hintMove: null });
       const applied = get().makeMove(from, to, promotion, { remote: true });
       if (!applied) {
         set({ online: { ...get().online!, pendingMove: null } });
@@ -285,13 +299,13 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
         running: outcome ? null : mv.color === 'w' ? 'b' : 'w',
         lastTickAt: now,
       },
-      // Если пользователь смотрел «живую» позицию — следуем за партией, иначе не трогаем просмотр
-      viewPly: s.viewPly === s.history.length ? s.history.length + 1 : s.viewPly,
+        viewPly: s.viewPly === s.history.length ? s.history.length + 1 : s.viewPly,
       orientation:
         s.autoFlip && s.mode === 'local' ? (mv.color === 'w' ? 'black' : 'white') : s.orientation,
       active: !outcome,
       outcome,
       drawOfferBy: null,
+      hintMove: null,
     });
 
     // Звуковые эффекты
@@ -416,6 +430,8 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       online: null,
       ratingDelta: null,
       chat: [],
+      premove: null,
+      hintMove: null,
       clock: { ...s.clock, running: null, lastTickAt: null },
     }));
   },
@@ -467,6 +483,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
         white: { name: p.white.name, rating: p.white.rating },
         black: { name: p.black.name, rating: p.black.rating },
         pendingMove: null,
+        rematchOfferBy: null,
       },
       ratingDelta: null,
       chat: [],
@@ -518,6 +535,18 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
 
   setOnlineJoinError: (message) => {
     set({ onlineJoinError: message });
+  },
+
+  setPremove: (m) => {
+    set({ premove: m });
+  },
+
+  setHintMove: (m) => {
+    set({ hintMove: m });
+  },
+
+  setRemoteRematchOffer: (by) => {
+    set((s) => ({ online: s.online ? { ...s.online, rematchOfferBy: by } : null }));
   },
 }));
 

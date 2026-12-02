@@ -11,6 +11,7 @@ import { ResultModal } from '../components/game/ResultModal';
 import { useEngineGame } from '../hooks/useEngineGame';
 import { useGameClock } from '../hooks/useGameClock';
 import { useOnlineGame } from '../hooks/useOnlineGame';
+import { findCoach } from '../data/coaches';
 import { useAuthStore } from '../store/authStore';
 import { useGameStore, type Side } from '../store/gameStore';
 import { useSettingsStore } from '../store/settingsStore';
@@ -80,9 +81,10 @@ export function GamePage({ setup, roomId }: GamePageProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [navigate, navigateTo]);
 
-  // Партия не начата (или выбран другой режим) — показываем настройки
+  // Партия не начата (или выбран другой режим) — показываем настройки.
+  // Если партия уже завершена (outcome) — показываем доску и окно результата.
   const desiredMode = setup;
-  if (!active && (mode !== desiredMode || history.length === 0)) {
+  if (!active && !outcome && (mode !== desiredMode || history.length === 0)) {
     if (setup === 'bot') return <BotSetup />;
     if (setup === 'online') return <OnlineSetup />;
     return <LocalSetup />;
@@ -99,7 +101,12 @@ export function GamePage({ setup, roomId }: GamePageProps) {
       return opp.rating != null ? `${opp.name} (${opp.rating})` : opp.name;
     }
     if (mode === 'bot' && bot) {
-      return side === bot.color ? `Компьютер · ур. ${bot.level}` : 'Вы';
+      const coach = findCoach(bot.coach);
+      return side === bot.color
+        ? coach
+          ? `${coach.name} ${coach.title} · ур. ${bot.level}`
+          : `Компьютер · ур. ${bot.level}`
+        : 'Вы';
     }
     if (mode === 'local') {
       return side === 'w'
@@ -118,7 +125,13 @@ export function GamePage({ setup, roomId }: GamePageProps) {
         <ChessBoard />
       </div>
       <aside className="flex w-full flex-col gap-3 lg:w-[360px] lg:shrink-0">
-        <PlayerCard side={topSide} name={nameOf(topSide)} thinking={isBotThinking(topSide)} />
+        <PlayerCard
+          side={topSide}
+          name={nameOf(topSide)}
+          thinking={isBotThinking(topSide)}
+          avatar={mode === 'bot' && bot && topSide === bot.color ? findCoach(bot.coach)?.icon : undefined}
+          subtitle={mode === 'bot' && bot && topSide === bot.color ? findCoach(bot.coach)?.quote : undefined}
+        />
         <MoveList />
         <PlayerCard
           side={bottomSide}

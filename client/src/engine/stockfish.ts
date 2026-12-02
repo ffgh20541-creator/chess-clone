@@ -1,4 +1,4 @@
-import type { BotEngine, EngineMove } from './types';
+import type { BotEngine, EngineMoveResult } from './types';
 
 /** Настройки уровня сложности: UCI Skill Level (0–20) + лимиты поиска. */
 export interface LevelSetting {
@@ -73,8 +73,8 @@ export class StockfishEngine implements BotEngine {
     await ready;
   }
 
-  bestMove(fen: string, level: number): Promise<EngineMove | null> {
-    const run = this.chain.then(() => this.runBestMove(fen, level));
+  bestMove(fen: string, level: number, multiPv = 1): Promise<EngineMoveResult> {
+    const run = this.chain.then(() => this.runBestMove(fen, level, multiPv));
     // Очередь живёт даже при ошибке предыдущего запроса
     this.chain = run.catch(() => undefined);
     return run;
@@ -85,6 +85,11 @@ export class StockfishEngine implements BotEngine {
     const run = this.chain.then(() => this.runEvaluate(fen, depth));
     this.chain = run.catch(() => undefined);
     return run;
+  }
+
+  destroy(): void {
+    this.worker?.terminate();
+    this.worker = null;
   }
 
   private async runEvaluate(fen: string, depth: number): Promise<number> {
@@ -130,11 +135,6 @@ export class StockfishEngine implements BotEngine {
     });
   }
 
-  destroy(): void {
-    this.worker?.terminate();
-    this.worker = null;
-  }
-
   private send(cmd: string): void {
     this.worker?.postMessage(cmd);
   }
@@ -166,20 +166,67 @@ export class StockfishEngine implements BotEngine {
     });
   }
 
-  private async runBestMove(fen: string, level: number): Promise<EngineMove | null> {
+  private async runBestMove(fen: string, level: number, multiPv: number): Promise<EngineMoveResult> {
     const cfg = LEVEL_SETTINGS[level] ?? LEVEL_SETTINGS[5];
-    const best = this.waitLine(/^bestmove/, cfg.movetimeMs + 20000);
-    this.send(`setoption name Skill Level value ${cfg.skill}`);
-    this.send(`position fen ${fen}`);
-    this.send(`go depth ${cfg.maxDepth} movetime ${cfg.movetimeMs}`);
-    const line = await best;
+    return new Promise((resolve, reject) => {
+      if (!this.worker) {
+        reject(new Error('Движок не инициализирован'));
+        return;
+      }
+      const worker = this.worker;
+      const candidates = new Map<number, { cp: number; move: string; multipv: number }>();
+      let finished = false;
+      const timer = setTimeout(() => {
+        if (!finished) {
+          cleanup();
+          reject(new Error('Таймаут: движок не нашёл ход'));
+        }
+      }, cfg.movetimeMs + 20000);
 
-    const token = line.trim().split(/\s+/)[1] ?? '';
-    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token)) return null;
-    return {
-      from: token.slice(0, 2),
-      to: token.slice(2, 4),
-      promotion: token.length === 5 ? (token[4] as 'q' | 'r' | 'b' | 'n') : undefined,
-    };
+      const cleanup = () => {
+        finished = true;
+        worker.removeEventListener('message', handler);
+      };
+
+      const handler = (e: MessageEvent) => {
+        if (finished) return;
+        const line = typeof e.data === 'string' ? e.data : '';
+        if (!line) return;
+
+        const info = line.match(/^info .*multipv (\d+) score (cp|mate) (-?\d+) .* pv (\S+)/);
+        if (info) {
+          let cp = Number(info[2]);
+          if (info[1] === 'mate') cp = cp > 0 ? 10000 : -10000;
+          candidates.set(Number(info[1]), {
+            multipv: Number(info[1]),
+            cp,
+            move: info[3],
+          });
+        }
+
+        if (line.startsWith('bestmove')) {
+          cleanup();
+          clearTimeout(timer);
+          const token = line.trim().split(/\s+/)[1] ?? '';
+          const best = /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token)
+            ? {
+                from: token.slice(0, 2),
+                to: token.slice(2, 4),
+                promotion: token.length === 5 ? (token[4] as 'q' | 'r' | 'b' | 'n') : undefined,
+              }
+            : null;
+          resolve({
+            best,
+            candidates: [...candidates.values()].sort((a, b) => a.multipv - b.multipv),
+          });
+        }
+      };
+
+      worker.addEventListener('message', handler);
+      this.send(`setoption name MultiPV value ${multiPv}`);
+      this.send(`setoption name Skill Level value ${cfg.skill}`);
+      this.send(`position fen ${fen}`);
+      this.send(`go depth ${cfg.maxDepth} movetime ${cfg.movetimeMs}`);
+    });
   }
 }

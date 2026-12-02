@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { toEnginePromotion, type BotEngine, type EngineMove } from './types';
+import { toEnginePromotion, type BotEngine, type EngineMove, type EngineMoveResult } from './types';
 
 /** Резервный движок (минимакс + альфа-бета), если Stockfish WASM не загрузился. */
 
@@ -53,10 +53,10 @@ function minimax(chess: Chess, depth: number, alpha: number, beta: number): numb
 export class FallbackEngine implements BotEngine {
   readonly name = 'Встроенный движок (минимакс)';
 
-  async bestMove(fen: string, level: number): Promise<EngineMove | null> {
+  async bestMove(fen: string, level: number): Promise<EngineMoveResult> {
     const chess = new Chess(fen);
     const moves = chess.moves({ verbose: true });
-    if (moves.length === 0) return null;
+    if (moves.length === 0) return { best: null, candidates: [] };
 
     const depth = DEPTH_BY_LEVEL[level] ?? 2;
 
@@ -68,7 +68,10 @@ export class FallbackEngine implements BotEngine {
       }));
       scored.sort((a, b) => b.s - a.s);
       const pick = scored[0].m;
-      return { from: pick.from, to: pick.to, promotion: toEnginePromotion(pick.promotion) };
+      return {
+        best: { from: pick.from, to: pick.to, promotion: toEnginePromotion(pick.promotion) },
+        candidates: [],
+      };
     }
 
     const maximizing = chess.turn() === 'w';
@@ -84,7 +87,7 @@ export class FallbackEngine implements BotEngine {
         best = { from: mv.from, to: mv.to, promotion: toEnginePromotion(mv.promotion) };
       }
     }
-    return best;
+    return { best, candidates: [] };
   }
 
   async evaluate(fen: string): Promise<number> {

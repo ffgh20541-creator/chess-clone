@@ -42,6 +42,9 @@ export function ChessBoard() {
   const theme = getBoardTheme(useSettingsStore((s) => s.boardTheme));
   const animations = useSettingsStore((s) => s.animations);
 
+  const premove = useGameStore((s) => s.premove);
+  const hintMove = useGameStore((s) => s.hintMove);
+
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<PromotionPending | null>(null);
 
@@ -69,15 +72,29 @@ export function ChessBoard() {
     return null;
   }, [fen]);
 
-  // Возможные ходы для выбранной фигуры
+  // Возможные ходы для выбранной фигуры.
+  // Онлайн вне своей очереди (предход): считаем ходы с «перевёрнутым» ходящим.
   const legalTargets = useMemo(() => {
     if (!selected) return [] as { to: Square; capture: boolean }[];
     const chess = useGameStore.getState().chess;
     if (!chess) return [] as { to: Square; capture: boolean }[];
-    return chess
-      .moves({ square: selected, verbose: true })
-      .map((m) => ({ to: m.to as Square, capture: Boolean(m.captured) }));
-  }, [selected]);
+    try {
+      const piece = chess.get(selected);
+      if (piece && piece.color !== chess.turn()) {
+        const parts = chess.fen().split(' ');
+        parts[1] = piece.color;
+        const clone = new Chess(parts.join(' '));
+        return clone
+          .moves({ square: selected, verbose: true })
+          .map((m) => ({ to: m.to as Square, capture: Boolean(m.captured) }));
+      }
+      return chess
+        .moves({ square: selected, verbose: true })
+        .map((m) => ({ to: m.to as Square, capture: Boolean(m.captured) }));
+    } catch {
+      return [] as { to: Square; capture: boolean }[];
+    }
+  }, [selected, fen]);
 
   // Смена позиции сбрасывает выбор клетки
   useEffect(() => {
@@ -90,6 +107,18 @@ export function ChessBoard() {
       const chess = s.chess;
       if (!chess) return false;
 
+      // Онлайн, не наша очередь → ПРЕДХОД (как на Chess.com): применится автоматически
+      if (s.mode === 'online' && s.online && chess.turn() !== s.online.mySide) {
+        const piece = chess.get(from);
+        if (piece?.color === s.online.mySide) {
+          const lastRank = piece.color === 'w' ? '8' : '1';
+          const promotion = piece.type === 'p' && to[1] === lastRank ? 'q' : undefined;
+          s.setPremove({ from, to, promotion });
+        }
+        setSelected(null);
+        return true;
+      }
+
       // Превращение пешки — спрашиваем фигуру
       const piece = chess.get(from);
       if (piece?.type === 'p') {
@@ -99,6 +128,12 @@ export function ChessBoard() {
             .moves({ square: from, verbose: true })
             .some((m) => m.to === to && m.promotion);
           if (legal) {
+            // «Авто-ферзь» в настройках: пропускаем диалог
+            if (useSettingsStore.getState().autoQueen) {
+              const ok = s.makeMove(from, to, 'q');
+              setSelected(null);
+              return ok;
+            }
             setPromotion({ from, to, side: piece.color });
             setSelected(null);
             return true;
@@ -113,7 +148,7 @@ export function ChessBoard() {
     [],
   );
 
-  // Клик-клик: выбрать фигуру / сделать ход / сбросить выбор
+  // Клик-клик: выбрать фигуру / сделать ход / поставить предход / сбросить выбор
   const handleSquareClick = useCallback(
     ({ square }: SquareHandlerArgs) => {
       const s = useGameStore.getState();
@@ -130,7 +165,12 @@ export function ChessBoard() {
         }
       }
       const piece = s.chess.get(sq);
-      if (piece && s.chess.turn() === piece.color) {
+      const mine =
+        piece &&
+        (s.mode === 'online' && s.online
+          ? piece.color === s.online.mySide // онлайн можно выбирать свои фигуры и вне очереди (предход)
+          : s.chess.turn() === piece.color);
+      if (piece && mine) {
         setSelected(sq === selected ? null : sq);
       } else {
         setSelected(null);
@@ -148,10 +188,13 @@ export function ChessBoard() {
     [attemptMove],
   );
 
-  // Разрешаем брать только свои фигуры на «живой» позиции
+  // Разрешаем брать только свои фигуры на «живой» позиции; в онлайне — даже вне очереди (предход)
   const canDragPiece = useCallback(({ piece }: PieceHandlerArgs) => {
     const s = useGameStore.getState();
     if (!s.active || s.viewPly !== s.history.length || !s.chess) return false;
+    if (s.mode === 'online' && s.online) {
+      return piece.pieceType.startsWith(s.online.mySide);
+    }
     const side: Side = piece.pieceType.startsWith('w') ? 'w' : 'b';
     return s.chess.turn() === side;
   }, []);
@@ -184,6 +227,19 @@ export function ChessBoard() {
     return styles;
   }, [viewedLastMove, selected, legalTargets, viewedCheckSquare, theme]);
 
+  // Стрелки: предход (оранжевый), подсказка движка (зелёный)
+  const arrows = useMemo(
+    () => [
+      ...(premove
+        ? [{ startSquare: premove.from, endSquare: premove.to, color: 'rgba(255, 176, 0, 0.8)' }]
+        : []),
+      ...(hintMove
+        ? [{ startSquare: hintMove.from, endSquare: hintMove.to, color: 'rgba(129, 182, 76, 0.9)' }]
+        : []),
+    ],
+    [premove, hintMove],
+  );
+
   const options = useMemo<ChessboardOptions>(
     () => ({
       id: 'main-board',
@@ -192,6 +248,8 @@ export function ChessBoard() {
       animationDurationInMs: animations ? 200 : 0,
       allowDragging: true,
       allowDragOffBoard: false,
+      allowDrawingArrows: true,
+      arrows,
       boardStyle: {
         borderRadius: '2px',
         boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.45)',
@@ -209,6 +267,7 @@ export function ChessBoard() {
       animations,
       theme,
       squareStyles,
+      arrows,
       canDragPiece,
       handleSquareClick,
       handlePieceDrop,

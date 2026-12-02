@@ -17,6 +17,9 @@ import {
   joinPrivateRoom,
   resumeGame,
   sweepClocks,
+  handleRematchOffer,
+  handleRematchAnswer,
+  handleAbort,
 } from './rooms.js';
 
 type IO = IOServer<ClientToServerEvents, ServerToClientEvents>;
@@ -65,6 +68,11 @@ export function setupSocket(httpServer: HTTPServer): IO {
     socket.on('game:draw:offer', (roomId) => handleDrawOffer(io, socket, roomId));
     socket.on('game:draw:answer', (roomId, accept) => handleDrawAnswer(io, socket, roomId, accept));
     socket.on('game:chat', (roomId, text) => handleChat(io, socket, roomId, text));
+    socket.on('game:rematch:offer', (roomId) => handleRematchOffer(io, socket, roomId));
+    socket.on('game:rematch:answer', (roomId, accept) =>
+      handleRematchAnswer(io, socket, roomId, accept),
+    );
+    socket.on('game:abort', (roomId) => handleAbort(io, socket, roomId));
     socket.on('disconnect', () => {
       leaveQueue(socket.id);
       handleDisconnect(io, socket);

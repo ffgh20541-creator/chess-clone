@@ -15,6 +15,7 @@ interface SettingsState {
   // Доска
   boardTheme: string;
   animations: boolean;
+  autoQueen: boolean; // авто-превращение в ферзя без диалога
   // Локальная игра — имена игроков
   localNames: { white: string; black: string };
   // Уроки
@@ -31,6 +32,7 @@ interface SettingsState {
   setVolume: (v: number) => void;
   setBoardTheme: (id: string) => void;
   toggleAnimations: () => void;
+  toggleAutoQueen: () => void;
   setLocalName: (side: 'white' | 'black', name: string) => void;
   completeLesson: (id: string) => void;
   markDaily: (task: keyof DailyTasks) => void;
@@ -58,6 +60,7 @@ const DEFAULTS = {
   volume: 0.5,
   boardTheme: 'green',
   animations: true,
+  autoQueen: false,
   localNames: { white: 'Белые', black: 'Черные' },
   completedLessons: [] as string[],
   streak: 0,
@@ -78,6 +81,7 @@ export const useSettingsStore = create<SettingsState>()(
       setVolume: (v) => set({ volume: Math.min(1, Math.max(0, v)) }),
       setBoardTheme: (id) => set({ boardTheme: id }),
       toggleAnimations: () => set((s) => ({ animations: !s.animations })),
+      toggleAutoQueen: () => set((s) => ({ autoQueen: !s.autoQueen })),
       setLocalName: (side, name) =>
         set((s) => ({ localNames: { ...s.localNames, [side]: name.slice(0, 20) } })),
       completeLesson: (id) =>
@@ -142,6 +146,7 @@ export const useSettingsStore = create<SettingsState>()(
         volume: s.volume,
         boardTheme: s.boardTheme,
         animations: s.animations,
+        autoQueen: s.autoQueen,
         localNames: s.localNames,
         completedLessons: s.completedLessons,
         dailyDate: s.dailyDate,

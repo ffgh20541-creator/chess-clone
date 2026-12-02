@@ -1,7 +1,9 @@
+import { Chess, type Square } from 'chess.js';
 import { useState } from 'react';
 import { useGameStore, type Side } from '../../store/gameStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { Modal } from '../ui/Modal';
+import { getBotEngine } from '../../engine';
 
 function CtrlBtn({ title, label, onClick }: { title: string; label: string; onClick: () => void }) {
   return (
@@ -26,6 +28,10 @@ export function GameControls() {
   const drawOfferBy = useGameStore((s) => s.drawOfferBy);
   const bot = useGameStore((s) => s.bot);
   const online = useGameStore((s) => s.online);
+  const premove = useGameStore((s) => s.premove);
+  const setPremove = useGameStore((s) => s.setPremove);
+  const hintMove = useGameStore((s) => s.hintMove);
+  const setHintMove = useGameStore((s) => s.setHintMove);
   const turn = useGameStore((s) => (s.chess ? s.chess.turn() : null));
   const flipBoard = useGameStore((s) => s.flipBoard);
   const toggleAutoFlip = useGameStore((s) => s.toggleAutoFlip);
@@ -39,6 +45,30 @@ export function GameControls() {
   const toggleSound = useSettingsStore((s) => s.toggleSound);
 
   const [confirmResign, setConfirmResign] = useState(false);
+  const [hintBusy, setHintBusy] = useState(false);
+
+  const requestHint = async () => {
+    const s = useGameStore.getState();
+    if (!s.chess || hintBusy) return;
+    setHintBusy(true);
+    try {
+      const engine = await getBotEngine();
+      const fen = s.chess.fen();
+      const res = await engine.bestMove(fen, 8, 1);
+      const best = res.best;
+      if (best) {
+        const probe = new Chess(fen);
+        const mv = probe.move({ from: best.from, to: best.to, promotion: best.promotion });
+        const san = mv?.san ?? `${best.from}–${best.to}`;
+        setHintMove({ from: best.from as Square, to: best.to as Square, san });
+        setTimeout(() => setHintMove(null), 4500);
+      }
+    } catch (err) {
+      console.error('Подсказка недоступна:', err);
+    } finally {
+      setHintBusy(false);
+    }
+  };
 
   // Против бота сдаётся всегда человек; в локальном режиме — тот, чей ход
   const humanSide: Side | null = bot ? (bot.color === 'w' ? 'b' : 'w') : null;
@@ -61,6 +91,38 @@ export function GameControls() {
       )}
 
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        {premove && mode === 'online' && (
+          <button
+            type="button"
+            onClick={() => setPremove(null)}
+            title="Отменить предход"
+            className="rounded bg-raised px-3 py-1.5 text-sm font-semibold transition hover:bg-edge"
+            style={{ borderLeft: '3px solid rgb(255,176,0)' }}
+          >
+            Предход {premove.from}–{premove.to} ✕
+          </button>
+        )}
+        {mode === 'bot' && active && turn === humanSide && (
+          <button
+            type="button"
+            title="Движок подскажет лучший ход (зелёная стрелка)"
+            disabled={hintBusy}
+            onClick={() => void requestHint()}
+            className="rounded bg-raised px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-edge disabled:opacity-50"
+          >
+            {hintBusy ? '💡 Думаю…' : hintMove ? `💡 ${hintMove.san}` : '💡 Подсказка'}
+          </button>
+        )}
+        {active && mode === 'online' && historyLength < 2 && (
+          <button
+            type="button"
+            title="Отменить партию (пока не сделано двух ходов, без изменения рейтинга)"
+            onClick={() => useGameStore.getState().onlineBridge?.abort()}
+            className="rounded bg-raised px-3 py-1.5 text-sm font-semibold text-ink-dim transition hover:bg-edge"
+          >
+            Отменить
+          </button>
+        )}
         {active && (
           <button
             type="button"

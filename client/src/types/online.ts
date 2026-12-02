@@ -83,6 +83,9 @@ export interface ClientToServerEvents {
   'game:draw:offer': (roomId: string) => void;
   'game:draw:answer': (roomId: string, accept: boolean) => void;
   'game:chat': (roomId: string, text: string) => void;
+  'game:rematch:offer': (roomId: string) => void;
+  'game:rematch:answer': (roomId: string, accept: boolean) => void;
+  'game:abort': (roomId: string) => void;
 }
 
 export interface ServerToClientEvents {
@@ -94,5 +97,6 @@ export interface ServerToClientEvents {
   'game:draw:declined': (roomId: string, by: Side) => void;
   'game:chat': (roomId: string, msg: ChatMessagePayload) => void;
   'game:opponent:offline': (roomId: string, offline: boolean) => void;
+  'game:rematch:offered': (roomId: string, by: Side) => void;
   'error:msg': (message: string) => void;
 }

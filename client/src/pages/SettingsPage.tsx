@@ -47,6 +47,7 @@ export function SettingsPage() {
   const volume = useSettingsStore((s) => s.volume);
   const boardTheme = useSettingsStore((s) => s.boardTheme);
   const animations = useSettingsStore((s) => s.animations);
+  const autoQueen = useSettingsStore((s) => s.autoQueen);
   const localNames = useSettingsStore((s) => s.localNames);
   const completedLessons = useSettingsStore((s) => s.completedLessons);
 
@@ -54,6 +55,7 @@ export function SettingsPage() {
   const setVolume = useSettingsStore((s) => s.setVolume);
   const setBoardTheme = useSettingsStore((s) => s.setBoardTheme);
   const toggleAnimations = useSettingsStore((s) => s.toggleAnimations);
+  const toggleAutoQueen = useSettingsStore((s) => s.toggleAutoQueen);
   const setLocalName = useSettingsStore((s) => s.setLocalName);
   const resetSettings = useSettingsStore((s) => s.resetSettings);
 
@@ -105,6 +107,9 @@ export function SettingsPage() {
           </div>
           <div className="mt-3">
             <Toggle checked={animations} onChange={toggleAnimations} label="Анимация ходов" />
+          </div>
+          <div className="mt-2">
+            <Toggle checked={autoQueen} onChange={toggleAutoQueen} label="Авто-превращение в ферзя" />
           </div>
         </Section>
 

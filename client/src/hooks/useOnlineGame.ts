@@ -43,11 +43,41 @@ export function useOnlineGame(enabled: boolean, roomId?: string): void {
         });
       }
       useGameStore.getState().applyOnlineClocks(clocks);
+
+      // Исполнение предхода, когда наступила наша очередь
+      const cur = useGameStore.getState();
+      const pm = cur.premove;
+      if (
+        pm &&
+        cur.online &&
+        cur.chess &&
+        cur.active &&
+        cur.chess.turn() === cur.online.mySide &&
+        !cur.online.pendingMove
+      ) {
+        cur.setPremove(null);
+        const ok = cur.makeMove(pm.from, pm.to, pm.promotion);
+        if (!ok) {
+          cur.addChatMessage({
+            from: 'Система',
+            color: 'system',
+            text: 'Предход отменён — ход невозможен в новой позиции',
+            at: Date.now(),
+          });
+        }
+      }
     };
 
     const onOver = (_roomId: string, outcome: OutcomePayload, rating: RatingPayload | null) => {
       sessionStorage.removeItem(ROOM_KEY);
       useGameStore.getState().endOnlineGame(outcome, rating);
+    };
+
+    const onRematchOffered = (_roomId: string, by: Side) => {
+      const s = useGameStore.getState();
+      if (s.online && s.online.mySide !== by) {
+        s.setRemoteRematchOffer(by);
+      }
     };
 
     const onClocks = (_roomId: string, clocks: ClocksPayload) => {
@@ -105,6 +135,7 @@ export function useOnlineGame(enabled: boolean, roomId?: string): void {
     socket.on('game:draw:declined', onDrawDeclined);
     socket.on('game:chat', onChat);
     socket.on('game:opponent:offline', onOffline);
+    socket.on('game:rematch:offered', onRematchOffered);
     socket.on('error:msg', onError);
 
     // Мост: стор отправляет команды через него
@@ -147,6 +178,18 @@ export function useOnlineGame(enabled: boolean, roomId?: string): void {
         const roomIdNow = useGameStore.getState().online?.roomId;
         if (roomIdNow) socket.emit('game:chat', roomIdNow, text);
       },
+      abort: () => {
+        const roomIdNow = useGameStore.getState().online?.roomId;
+        if (roomIdNow) socket.emit('game:abort', roomIdNow);
+      },
+      rematchOffer: () => {
+        const roomIdNow = useGameStore.getState().online?.roomId;
+        if (roomIdNow) socket.emit('game:rematch:offer', roomIdNow);
+      },
+      rematchAnswer: (accept) => {
+        const roomIdNow = useGameStore.getState().online?.roomId;
+        if (roomIdNow) socket.emit('game:rematch:answer', roomIdNow, accept);
+      },
     });
 
     // Вход по ссылке или восстановление активной партии
@@ -168,6 +211,7 @@ export function useOnlineGame(enabled: boolean, roomId?: string): void {
       socket.off('game:draw:declined', onDrawDeclined);
       socket.off('game:chat', onChat);
       socket.off('game:opponent:offline', onOffline);
+      socket.off('game:rematch:offered', onRematchOffered);
       socket.off('error:msg', onError);
       useGameStore.getState().setOnlineBridge(null);
     };

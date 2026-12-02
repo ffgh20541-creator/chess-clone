@@ -11,6 +11,10 @@ interface PlayerCardProps {
   side: Side;
   name: string;
   thinking?: boolean;
+  /** Аватар (эмодзи тренера); по умолчанию король стороны. */
+  avatar?: string;
+  /** Подпись под именем (например, фраза тренера). */
+  subtitle?: string;
 }
 
 function capturedValue(m: MoveRecord): number {
@@ -18,7 +22,7 @@ function capturedValue(m: MoveRecord): number {
 }
 
 /** Карточка игрока: имя, съеденные фигуры, перевес в материале, часы. */
-export function PlayerCard({ side, name, thinking }: PlayerCardProps) {
+export function PlayerCard({ side, name, thinking, avatar, subtitle }: PlayerCardProps) {
   const clock = useGameStore((s) => s.clock);
   const history = useGameStore((s) => s.history);
   const active = useGameStore((s) => s.active);
@@ -39,11 +43,11 @@ export function PlayerCard({ side, name, thinking }: PlayerCardProps) {
   return (
     <div className="flex items-center gap-3 rounded-lg bg-panel px-3 py-2">
       <span
-        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-2xl ${
+        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-2xl shadow-inner ${
           side === 'w' ? 'bg-sq-light text-black' : 'bg-panel-deep text-ink'
         }`}
       >
-        {side === 'w' ? '♔' : '♚'}
+        {avatar ?? (side === 'w' ? '♔' : '♚')}
       </span>
       <div className="min-w-0 flex-1">
         <div className="truncate font-semibold">
@@ -52,6 +56,7 @@ export function PlayerCard({ side, name, thinking }: PlayerCardProps) {
             <span className="ml-2 animate-pulse text-xs font-semibold text-accent">думает…</span>
           )}
         </div>
+        {subtitle && <div className="truncate text-xs italic text-ink-dim">{subtitle}</div>}
         <div className="flex min-h-5 items-center gap-2 text-lg leading-none">
           <span className="flex" aria-label="Взятые фигуры">
             {capturedSorted.map((m) => (

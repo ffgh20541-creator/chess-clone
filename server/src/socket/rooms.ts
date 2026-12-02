@@ -230,6 +230,48 @@ export function handleChat(io: IO, socket: SocketT, roomId: string, text: string
   });
 }
 
+/** Предложение реванша после завершённой партии. */
+export function handleRematchOffer(io: IO, socket: SocketT, roomId: string): void {
+  const game = games.get(roomId);
+  if (!game || game.status !== 'finished') return;
+  const side = game.sideOfSocket(socket.id);
+  if (!side) return;
+  game.rematchOfferBy = side;
+  io.to(roomId).emit('game:rematch:offered', roomId, side);
+}
+
+/** Ответ на реванш: создаём новую партию теми же игроками, цвета меняются. */
+export function handleRematchAnswer(io: IO, socket: SocketT, roomId: string, accept: boolean): void {
+  const game = games.get(roomId);
+  if (!game || game.status !== 'finished') return;
+  const side = game.sideOfSocket(socket.id);
+  if (!side || !game.rematchOfferBy || game.rematchOfferBy === side) return;
+
+  if (!accept) {
+    io.to(roomId).emit('game:chat', roomId, systemMessage('Реванш отклонён'));
+    game.rematchOfferBy = null;
+    return;
+  }
+
+  const newGame = new ChessGame(
+    newRoomId(),
+    game.timeControlId,
+    game.timeControl,
+    game.black, // цвета меняются
+    game.white,
+  );
+  games.set(newGame.roomId, newGame);
+  emitStart(io, newGame);
+}
+
+/** Досрочная отмена (пока не сделано двух ходов). Без изменения рейтинга. */
+export function handleAbort(io: IO, socket: SocketT, roomId: string): void {
+  const game = games.get(roomId);
+  if (!game || game.status !== 'active' || game.moves.length >= 2) return;
+  game.abort();
+  void finishGame(io, game);
+}
+
 export function handleDisconnect(io: IO, socket: SocketT): void {
   // закрыть ждущую приватную комнату, если ушёл хост
   for (const [id, w] of waitingRooms) {
@@ -278,7 +320,7 @@ async function persistGame(game: ChessGame): Promise<RatingPayload | null> {
   const out = game.outcome;
   const wId = game.white.userId;
   const bId = game.black.userId;
-  if (!out || !wId || !bId) return null; // гостевые партии не сохраняются
+  if (!out || !wId || !bId || out.reason === 'abandoned') return null; // гостевые и отменённые партии не сохраняются
   try {
     const [w, b] = await Promise.all([
       prisma.user.findUnique({ where: { id: wId } }),

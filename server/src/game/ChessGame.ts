@@ -58,6 +58,7 @@ export class ChessGame {
   drawOfferBy: Side | null = null;
   moves: MovePayload[] = [];
   offline: { w: boolean; b: boolean } = { w: false, b: false };
+  rematchOfferBy: Side | null = null;
 
   private clock = {
     whiteMs: 0,
@@ -182,6 +183,13 @@ export class ChessGame {
     const outcome = this.detectOutcome(side);
     if (outcome) this.finish(outcome, now);
     return { ok: true, move: payload, fen: this.chess.fen(), outcome: outcome ?? undefined };
+  }
+
+  /** Досрочная отмена партии (пока сделано меньше двух ходов). */
+  abort(): OutcomePayload {
+    const outcome: OutcomePayload = { result: '1/2-1/2', reason: 'abandoned', winner: null };
+    this.finish(outcome, Date.now());
+    return outcome;
   }
 
   resign(side: Side, now = Date.now()): OutcomePayload {
