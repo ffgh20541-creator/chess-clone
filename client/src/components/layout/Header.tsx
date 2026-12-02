@@ -23,7 +23,7 @@ export function Header() {
   const logout = useAuthStore((s) => s.logout);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-edge bg-panel">
+    <header className="sticky top-0 z-40 border-b border-white/5 bg-panel/80 backdrop-blur-md shadow-[0_1px_12px_rgba(0,0,0,0.35)]">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
         <NavLink to="/" className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded bg-accent text-lg font-black leading-none text-shell">

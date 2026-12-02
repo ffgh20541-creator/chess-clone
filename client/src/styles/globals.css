@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
-  Тема в стиле Chess.com (тёмная).
-  Токены @theme генерируют утилиты Tailwind: bg-shell, bg-panel, text-ink, …
+  Тема в стиле Chess.com (тёмная) с процедурными текстурами:
+  фон страницы — мелкое зерно + виньетки, панели — объём, кнопки — глянец.
 */
 @theme {
   /* Палитра */
@@ -30,8 +30,16 @@ body,
   height: 100%;
 }
 
+/* Фон приложения: мелкое зерно + мягкие цветные виньетки */
 body {
   background-color: var(--color-shell);
+  background-image: radial-gradient(
+      1100px 520px at 78% -6%,
+      rgba(129, 182, 76, 0.07),
+      transparent 65%
+    ),
+    radial-gradient(900px 560px at -8% 108%, rgba(93, 138, 168, 0.06), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--color-ink);
   font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -42,7 +50,7 @@ body {
   color: var(--color-shell);
 }
 
-/* Аккуратный скроллбар для списка ходов и чата (Шаг 2) */
+/* Аккуратный скроллбар для списка ходов и чата */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-raised) transparent;
@@ -54,4 +62,55 @@ body {
 *::-webkit-scrollbar-thumb {
   background: var(--color-raised);
   border-radius: 4px;
+}
+
+/* ── Объём и фактура поверх утилит Tailwind (эти правила не в @layer — они сильнее) ── */
+
+/* Панели: верхний блик + внутренняя тень */
+.bg-panel {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.012) 55%,
+    rgba(255, 255, 255, 0.02)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Приподнятые элементы (кнопки-иконки, активные ходы) */
+.bg-raised {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Зелёные кнопки: глянец и свечение */
+.bg-accent {
+  background-image: linear-gradient(180deg, #93ca5e, #74a33e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 12px rgba(129, 182, 76, 0.35);
+}
+.bg-accent-strong {
+  background-image: linear-gradient(180deg, #9dd46b, #82b14a);
+}
+
+/* Красные кнопки */
+.bg-danger {
+  background-image: linear-gradient(180deg, #d5483f, #a92d27);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(202, 52, 49, 0.3);
+}
+
+/* Тёмные вставки: вдавленность */
+.bg-panel-deep {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.12));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Активные часы: светлый глянец */
+.bg-ink {
+  background-image: linear-gradient(180deg, #fbfaf8, #d9d6d1);
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Границы: тонкий светлый кант вместо плоской линии */
+.border-edge {
+  border-color: rgba(255, 255, 255, 0.055);
 }

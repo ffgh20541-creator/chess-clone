@@ -28,9 +28,20 @@ export function useOnlineGame(enabled: boolean, roomId?: string): void {
     };
 
     const onMove = (_roomId: string, move: MovePayload, _fen: string, clocks: ClocksPayload) => {
-      useGameStore.getState().makeMove(move.from as Square, move.to as Square, move.promotion, {
-        remote: true,
-      });
+      const st = useGameStore.getState();
+      const online = st.online;
+      // подтверждение нашего оптимистичного хода — не применяем повторно
+      if (
+        online?.pendingMove &&
+        online.pendingMove.from === move.from &&
+        online.pendingMove.to === move.to
+      ) {
+        useGameStore.setState({ online: { ...online, pendingMove: null } });
+      } else {
+        st.makeMove(move.from as Square, move.to as Square, move.promotion, {
+          remote: true,
+        });
+      }
       useGameStore.getState().applyOnlineClocks(clocks);
     };
 
@@ -101,6 +112,24 @@ export function useOnlineGame(enabled: boolean, roomId?: string): void {
       sendMove: (move) => {
         const roomIdNow = useGameStore.getState().online?.roomId;
         if (roomIdNow) socket.emit('game:move', roomIdNow, move);
+        // страховка: если сервер не подтвердил за 6 секунд — разблокируем доску и ре-синхронизируем
+        setTimeout(() => {
+          const cur = useGameStore.getState().online;
+          if (
+            cur?.pendingMove &&
+            cur.pendingMove.from === move.from &&
+            cur.pendingMove.to === move.to
+          ) {
+            useGameStore.setState({ online: { ...cur, pendingMove: null } });
+            useGameStore.getState().addChatMessage({
+              from: 'Система',
+              color: 'system',
+              text: 'Ход не подтверждён — синхронизирую позицию',
+              at: Date.now(),
+            });
+            socket.emit('resume', cur.roomId);
+          }
+        }, 6000);
       },
       resign: () => {
         const roomIdNow = useGameStore.getState().online?.roomId;

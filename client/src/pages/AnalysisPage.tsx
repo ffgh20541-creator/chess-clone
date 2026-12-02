@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Chessboard } from 'react-chessboard';
 import { EvalBar, formatEval } from '../components/analysis/EvalBar';
-import { overlayStyle } from '../lib/boardStyle';
+import { frameBackground, overlayStyle, squareBackground } from '../lib/boardStyle';
 import { getBoardTheme } from '../lib/boardThemes';
 import { getBotEngine } from '../engine';
 import { api } from '../lib/api';
@@ -97,16 +97,26 @@ function AnalysisBoard({ fen, lastMove }: { fen: string; lastMove: MoveView | nu
   }, [lastMove, theme]);
 
   return (
-    <div className="relative mx-auto w-full" style={{ maxWidth: 'min(100%, calc(100dvh - 180px))' }}>
+    <div
+      className="relative mx-auto w-full rounded-lg p-[10px]"
+      style={{
+        ...frameBackground(theme),
+        maxWidth: 'min(100%, calc(100dvh - 180px))',
+        boxShadow: '0 14px 36px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.07)',
+      }}
+    >
       <Chessboard
         options={{
           id: 'analysis-board',
           position: fen,
           animationDurationInMs: animations ? 150 : 0,
           allowDragging: false,
-          boardStyle: { borderRadius: '4px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' },
-          darkSquareStyle: { backgroundColor: theme.dark },
-          lightSquareStyle: { backgroundColor: theme.light },
+          boardStyle: {
+            borderRadius: '2px',
+            boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.45)',
+          },
+          darkSquareStyle: squareBackground(theme, 'dark'),
+          lightSquareStyle: squareBackground(theme, 'light'),
           squareStyles,
         }}
       />

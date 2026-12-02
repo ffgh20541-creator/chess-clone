@@ -1,4 +1,5 @@
 import { BOARD_THEMES } from '../lib/boardThemes';
+import { squareBackground } from '../lib/boardStyle';
 import { LESSONS } from '../data/lessons';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -91,9 +92,12 @@ export function SettingsPage() {
                     : 'border-edge bg-panel-deep hover:border-accent/50'
                 }`}
               >
-                <span className="flex h-8 w-8 shrink-0 overflow-hidden rounded">
-                  <span className="h-full w-1/2" style={{ backgroundColor: t.light }} />
-                  <span className="h-full w-1/2" style={{ backgroundColor: t.dark }} />
+                <span
+                  className="grid h-9 w-9 shrink-0 grid-cols-2 overflow-hidden rounded shadow-[inset_0_0_0_1px_rgba(0,0,0,0.4)]"
+                  title="Так будет выглядеть доска"
+                >
+                  <span style={squareBackground(t, 'light')} />
+                  <span style={squareBackground(t, 'dark')} />
                 </span>
                 <span className="text-sm font-semibold">{t.name}</span>
               </button>

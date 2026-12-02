@@ -43,6 +43,8 @@ export interface OnlineInfo {
   gameId: string | null;
   white: { name: string; rating: number | null };
   black: { name: string; rating: number | null };
+  /** Ход, отправленный на сервер и ожидающий подтверждения (оптимистичный UX) */
+  pendingMove: { from: Square; to: Square; promotion?: 'q' | 'r' | 'b' | 'n' } | null;
 }
 
 interface GameStoreState {
@@ -219,9 +221,18 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
     const s = get();
     if (!s.active || !s.chess) return false;
 
-    // Онлайн: ход игрока уходит на сервер; позицию обновит широковещательное событие
+    // Онлайн: ход применяется оптимистично и сразу уходит на сервер;
+    // подтверждение (эхо) не применяет его повторно
     if (!opts?.remote && s.mode === 'online' && s.online) {
       if (s.chess.turn() !== s.online.mySide) return false;
+      if (s.online.pendingMove) return false; // ждём подтверждения предыдущего
+      const pending = { from, to, promotion };
+      set({ online: { ...s.online, pendingMove: pending } });
+      const applied = get().makeMove(from, to, promotion, { remote: true });
+      if (!applied) {
+        set({ online: { ...get().online!, pendingMove: null } });
+        return false;
+      }
       s.onlineBridge?.sendMove({ from, to, promotion });
       return true;
     }
@@ -455,6 +466,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
         gameId: p.gameId,
         white: { name: p.white.name, rating: p.white.rating },
         black: { name: p.black.name, rating: p.black.rating },
+        pendingMove: null,
       },
       ratingDelta: null,
       chat: [],
@@ -490,6 +502,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       outcome: toOutcome(outcome),
       drawOfferBy: null,
       ratingDelta: myDelta,
+      online: s.online ? { ...s.online, pendingMove: null } : null,
       clock: { ...s.clock, running: null, lastTickAt: null },
     });
     playSound('game-end');
