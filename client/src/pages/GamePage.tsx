@@ -129,6 +129,7 @@ export function GamePage({ setup, roomId }: GamePageProps) {
           side={topSide}
           name={nameOf(topSide)}
           thinking={isBotThinking(topSide)}
+          avatarImg={mode === 'bot' && bot && topSide === bot.color ? findCoach(bot.coach)?.img : undefined}
           avatar={mode === 'bot' && bot && topSide === bot.color ? findCoach(bot.coach)?.icon : undefined}
           subtitle={mode === 'bot' && bot && topSide === bot.color ? findCoach(bot.coach)?.quote : undefined}
         />

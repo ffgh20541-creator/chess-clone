@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c3833"/>
+      <stop offset="60%" stop-color="#2b2825"/>
+      <stop offset="100%" stop-color="#211f1c"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="30%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#ffdf9e" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#ffdf9e" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#ffdf9e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="greenGlow" cx="78%" cy="80%" r="45%">
+      <stop offset="0%" stop-color="#81b64c" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#81b64c" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="checks" width="160" height="160" patternUnits="userSpaceOnUse" patternTransform="matrix(1, 0.10, -0.62, 0.62, 0, 0)">
+      <rect width="160" height="160" fill="#779656"/>
+      <rect width="80" height="80" fill="#eeeed2"/>
+      <rect x="80" y="80" width="80" height="80" fill="#eeeed2"/>
+    </pattern>
+    <linearGradient id="woodSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7b5138"/>
+      <stop offset="100%" stop-color="#4a2f1f"/>
+    </linearGradient>
+    <linearGradient id="pawnBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f7f3e6"/>
+      <stop offset="55%" stop-color="#e7dfc8"/>
+      <stop offset="100%" stop-color="#b8ad91"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- фон -->
+  <rect width="1600" height="600" fill="url(#sky)"/>
+  <rect width="1600" height="600" fill="url(#warm)"/>
+  <rect width="1600" height="600" fill="url(#greenGlow)"/>
+
+  <!-- дальние силуэты фигур (размытые) -->
+  <g fill="#181614" opacity="0.55" filter="url(#soft)">
+    <path d="M420 430 l16 -150 12 0 16 150 z"/>
+    <circle cx="448" cy="262" r="20"/>
+    <path d="M960 430 l14 -130 10 0 14 130 z"/>
+    <circle cx="984" cy="282" r="17"/>
+  </g>
+
+  <!-- доска в перспективе -->
+  <g>
+    <path d="M120 470 L1480 470 L1600 600 L0 600 Z" fill="url(#woodSide)"/>
+    <path d="M330 356 L1270 356 L1480 470 L120 470 Z" fill="url(#checks)" opacity="0.96"/>
+    <path d="M120 470 L1480 470 L1482 478 L118 478 Z" fill="#f7f669" opacity="0.25"/>
+    <path d="M120 470 L1480 470" stroke="#201a14" stroke-width="3" opacity="0.5"/>
+  </g>
+
+  <!-- король (тёмный, слева) -->
+  <g transform="translate(560,120) scale(1.05)">
+    <ellipse cx="50" cy="330" rx="52" ry="13" fill="#100e0c" opacity="0.55"/>
+    <g fill="#2b2723">
+      <ellipse cx="50" cy="322" rx="44" ry="11"/>
+      <path d="M26 322 C 26 272, 40 240, 44 210 L 56 210 C 60 240, 74 272, 74 322 Z"/>
+      <ellipse cx="50" cy="210" rx="25" ry="8"/>
+      <circle cx="50" cy="184" r="23"/>
+      <path d="M47 148 h6 v9 h9 v6 h-9 v9 h-6 v-9 h-9 v-6 h9 z"/>
+    </g>
+    <!-- тёплый кант -->
+    <g fill="none" stroke="#ffdf9e" stroke-opacity="0.35" stroke-width="2.5">
+      <path d="M28 318 C 28 272, 41 240, 44 214 L 44 214 C 40 244, 27 276, 27 318"/>
+      <path d="M46 156 v6 m0 -12 v-6 m-6 6 h-6 m18 0 h6 m-12 -12 v24" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- ладья (тёмная, центр-право) -->
+  <g transform="translate(1020,190) scale(0.92)">
+    <ellipse cx="45" cy="330" rx="48" ry="12" fill="#100e0c" opacity="0.55"/>
+    <g fill="#332d27">
+      <ellipse cx="45" cy="322" rx="40" ry="10"/>
+      <path d="M24 322 C 26 282, 32 252, 35 222 L 55 222 C 58 252, 64 282, 66 322 Z"/>
+      <rect x="21" y="208" width="48" height="15" rx="3"/>
+      <path d="M19 208 L 19 188 L 31 188 L 31 199 L 40 199 L 40 188 L 50 188 L 50 199 L 59 199 L 59 188 L 71 188 L 71 208 Z"/>
+    </g>
+    <path d="M25 318 C 27 282, 32 254, 35 226 L 35 226 C 31 258, 26 286, 25 318" fill="none" stroke="#ffdf9e" stroke-opacity="0.3" stroke-width="2.4"/>
+  </g>
+
+  <!-- пешка (светлая, крупно, справа на переднем плане) -->
+  <g transform="translate(1230,210) scale(1.6)">
+    <ellipse cx="45" cy="196" rx="46" ry="12" fill="#100e0c" opacity="0.5"/>
+    <ellipse cx="45" cy="192" rx="40" ry="10" fill="url(#pawnBody)"/>
+    <path d="M20 192 C 20 150, 33 130, 39 116 L 51 116 C 57 130, 70 150, 70 192 Z" fill="url(#pawnBody)"/>
+    <ellipse cx="45" cy="116" rx="23" ry="8" fill="#efe7d2"/>
+    <circle cx="45" cy="90" r="27" fill="url(#pawnBody)"/>
+    <path d="M63 84 a27 27 0 0 1 -36 0" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/>
+    <path d="M39 74 q4 -4 9 -2" stroke="#8c8471" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="41" cy="82" r="2.2" fill="#3d3629"/>
+    <circle cx="52" cy="82" r="2.2" fill="#3d3629"/>
+  </g>
+
+  <!-- пылинки в свете -->
+  <g fill="#ffdf9e">
+    <circle cx="380" cy="120" r="2.4" opacity="0.5"/>
+    <circle cx="520" cy="80" r="1.8" opacity="0.4"/>
+    <circle cx="700" cy="150" r="2.2" opacity="0.35"/>
+    <circle cx="900" cy="90" r="1.6" opacity="0.45"/>
+    <circle cx="1120" cy="140" r="2" opacity="0.4"/>
+  </g>
+</svg>

@@ -76,9 +76,12 @@ export function BotSetup() {
                   : 'border-edge bg-panel hover:border-accent/50'
               }`}
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-raised text-2xl shadow-inner">
-                {c.icon}
-              </span>
+              <img
+                src={c.img}
+                alt={`${c.name} ${c.title}`}
+                className="h-14 w-14 shrink-0 rounded-full border border-edge object-cover shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                loading="lazy"
+              />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
                   <span className="font-bold">{c.name}</span>
@@ -100,8 +103,15 @@ export function BotSetup() {
       </div>
 
       {/* Выбранный тренер говорит */}
-      <div className="mt-3 rounded-lg border border-edge bg-panel-deep p-3 text-sm italic text-ink-dim">
-        {coach.icon} «{coach.quote}» — {coach.name} {coach.title}
+      <div className="mt-3 flex items-center gap-3 rounded-lg border border-edge bg-panel-deep p-3">
+        <img
+          src={coach.img}
+          alt={coach.name}
+          className="h-10 w-10 shrink-0 rounded-full border border-edge object-cover"
+        />
+        <span className="text-sm italic text-ink-dim">
+          «{coach.quote}» — {coach.name} {coach.title}
+        </span>
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">

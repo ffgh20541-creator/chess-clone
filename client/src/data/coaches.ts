@@ -6,6 +6,8 @@ export interface Coach {
   name: string;
   title: string;
   icon: string;
+  /** портрет (сгенерированный арт) */
+  img: string;
   /** уровень Stockfish по умолчанию для этого тренера */
   level: number;
   style: CoachStyle;
@@ -19,6 +21,7 @@ export const COACHES: Coach[] = [
     name: 'София',
     title: '«Тактик»',
     icon: '⚔️',
+    img: '/img/coach-sofia.svg',
     level: 8,
     style: 'aggressive',
     bio: 'Атакующие манёвры, взятия и шахи — если оценка позволяет.',
@@ -29,6 +32,7 @@ export const COACHES: Coach[] = [
     name: 'Максим',
     title: '«Защитник»',
     icon: '🛡️',
+    img: '/img/coach-maxim.svg',
     level: 5,
     style: 'defensive',
     bio: 'Спокойная позиционная игра без лишнего риска.',
@@ -39,6 +43,7 @@ export const COACHES: Coach[] = [
     name: 'Гарри',
     title: '«Хитрец»',
     icon: '🎭',
+    img: '/img/coach-garry.svg',
     level: 6,
     style: 'tricky',
     bio: 'Неожиданные ходы и дебютные ловушки.',
@@ -49,6 +54,7 @@ export const COACHES: Coach[] = [
     name: 'Эльвира',
     title: '«Мастер»',
     icon: '👑',
+    img: '/img/coach-elvira.svg',
     level: 10,
     style: 'solid',
     bio: 'Максимальная сила Stockfish для самых сильных.',
@@ -59,6 +65,7 @@ export const COACHES: Coach[] = [
     name: 'Павел',
     title: '«Наставник»',
     icon: '🎓',
+    img: '/img/coach-pavel.svg',
     level: 2,
     style: 'solid',
     bio: 'Тренер для тех, кто только начинает.',

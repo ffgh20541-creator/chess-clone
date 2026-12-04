@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bg" cx="32%" cy="22%" r="90%">
+      <stop offset="0%" stop-color="#4d463f"/>
+      <stop offset="100%" stop-color="#211f1c"/>
+    </radialGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6a5aa0"/>
+      <stop offset="100%" stop-color="#54427e"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="98" cy="96" r="26" fill="#a78bfa" opacity="0.12"/>
+  <!-- конь на фоне -->
+  <path d="M14 92 q0 -14 10 -18 q2 -8 12 -10 l-2 -12 8 8 q14 -2 18 10 l-4 4 q8 4 8 18 z" fill="#000" opacity="0.25"/>
+  <!-- рубашка -->
+  <path d="M24 120 Q30 86 60 84 Q90 86 96 120 Z" fill="url(#jacket)"/>
+  <path d="M53 85 h14 v10 l-7 5 -7 -5 z" fill="#e8e6e3" opacity="0.22"/>
+  <!-- шея -->
+  <path d="M52 68 h16 v18 q-8 5 -16 0 z" fill="#c98d5a"/>
+  <!-- голова -->
+  <ellipse cx="60" cy="52" rx="21" ry="24" fill="#e5ab77"/>
+  <!-- растрёпанные волосы -->
+  <path d="M39 50 Q36 24 56 24 q-2 -6 4 -6 q1 4 4 4 q2 -5 6 -2 q0 4 3 5 q16 2 13 25 Q84 32 62 33 Q44 34 39 50 Z" fill="#2e2018"/>
+  <path d="M80 42 q6 2 8 8 M36 44 q-4 3 -4 9" stroke="#2e2018" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- бровь хитреца: одна выше -->
+  <path d="M45 44 l10 -4" stroke="#2e2018" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M75 46 l-10 -1" stroke="#2e2018" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- глаза -->
+  <ellipse cx="51" cy="51" rx="3.4" ry="3.6" fill="#2b2118"/>
+  <ellipse cx="69" cy="52" rx="3.2" ry="3.6" fill="#2b2118"/>
+  <circle cx="52.2" cy="49.9" r="0.9" fill="#fff"/>
+  <circle cx="70.1" cy="50.9" r="0.9" fill="#fff"/>
+  <!-- хитрая усмешка -->
+  <path d="M51 64 q9 6 17 -2" stroke="#8c5a34" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M67 59 l4 -2" stroke="#8c5a34" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bg" cx="32%" cy="22%" r="90%">
+      <stop offset="0%" stop-color="#4d463f"/>
+      <stop offset="100%" stop-color="#211f1c"/>
+    </radialGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d6369"/>
+      <stop offset="100%" stop-color="#464b50"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="24" cy="100" r="26" fill="#81b64c" opacity="0.08"/>
+  <!-- щит на фоне -->
+  <path d="M96 74 l14 5 v12 q0 10 -14 15 q-14 -5 -14 -15 v-12 z" fill="#000" opacity="0.22"/>
+  <!-- свитер -->
+  <path d="M18 120 Q26 84 60 82 Q94 84 102 120 Z" fill="url(#jacket)"/>
+  <path d="M48 84 h24 v8 l-12 5 -12 -5 z" fill="#e8e6e3" opacity="0.18"/>
+  <!-- вязаная текстура -->
+  <path d="M30 104 q4 -3 8 0 M46 110 q4 -3 8 0 M64 106 q4 -3 8 0" stroke="#000" stroke-width="1.4" opacity="0.18" fill="none"/>
+  <!-- шея -->
+  <path d="M52 68 h16 v18 q-8 5 -16 0 z" fill="#d9a26e"/>
+  <!-- голова -->
+  <ellipse cx="60" cy="52" rx="22" ry="24" fill="#eab382"/>
+  <!-- короткая борода -->
+  <path d="M40 56 Q42 76 60 78 Q78 76 80 56 Q76 70 60 72 Q44 70 40 56 Z" fill="#6b5138"/>
+  <!-- волосы -->
+  <path d="M38 48 Q37 26 60 25 Q83 26 82 48 Q80 34 60 34 Q40 34 38 48 Z" fill="#5a4432"/>
+  <!-- спокойные брови -->
+  <path d="M46 45 q5 -2 9 -1" stroke="#5a4432" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M65 44 q4 -1 9 1" stroke="#5a4432" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <!-- глаза -->
+  <ellipse cx="51" cy="51" rx="3.2" ry="3.6" fill="#2b2118"/>
+  <ellipse cx="69" cy="51" rx="3.2" ry="3.6" fill="#2b2118"/>
+  <circle cx="52.1" cy="49.9" r="0.9" fill="#fff"/>
+  <circle cx="70.1" cy="49.9" r="0.9" fill="#fff"/>
+  <!-- спокойная улыбка -->
+  <path d="M53 66 q7 4 14 0" stroke="#8c5a34" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>

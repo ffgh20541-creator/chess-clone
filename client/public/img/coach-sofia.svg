@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bg" cx="32%" cy="22%" r="90%">
+      <stop offset="0%" stop-color="#4d463f"/>
+      <stop offset="100%" stop-color="#211f1c"/>
+    </radialGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a6b33"/>
+      <stop offset="100%" stop-color="#33502a"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="96" cy="18" r="26" fill="#81b64c" opacity="0.12"/>
+  <!-- ладья на фоне -->
+  <path d="M14 92 v-8 h3 v-10 h-4 v-10 h14 v10 h-4 v10 h3 v8 z" fill="#000" opacity="0.28"/>
+  <!-- куртка -->
+  <path d="M22 120 Q28 86 60 84 Q92 86 98 120 Z" fill="url(#jacket)"/>
+  <path d="M53 86 h14 v10 l-7 4 -7 -4 z" fill="#e8e6e3" opacity="0.25"/>
+  <!-- шея -->
+  <path d="M52 68 h16 v18 q-8 6 -16 0 z" fill="#d9a26e"/>
+  <!-- голова -->
+  <ellipse cx="60" cy="52" rx="21" ry="24" fill="#f0bd8d"/>
+  <!-- волосы + хвост -->
+  <path d="M39 52 Q38 26 60 26 Q82 26 81 52 Q78 36 60 36 Q42 36 39 52 Z" fill="#33221a"/>
+  <path d="M79 44 Q92 48 88 68 Q84 60 78 58 Z" fill="#33221a"/>
+  <!-- брови -->
+  <path d="M46 46 l10 -2" stroke="#33221a" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M74 46 l-10 -2" stroke="#33221a" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- глаза -->
+  <ellipse cx="51" cy="52" rx="3.4" ry="3.8" fill="#2b2118"/>
+  <ellipse cx="69" cy="52" rx="3.4" ry="3.8" fill="#2b2118"/>
+  <circle cx="52.2" cy="50.8" r="1" fill="#fff"/>
+  <circle cx="70.2" cy="50.8" r="1" fill="#fff"/>
+  <!-- ухмылка -->
+  <path d="M52 66 Q60 71 68 64" stroke="#a5623c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M66 61 l4 -1" stroke="#a5623c" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

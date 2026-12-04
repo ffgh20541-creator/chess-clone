@@ -15,7 +15,7 @@ const MODES = [
     to: '/play/bot',
     icon: '♞',
     title: 'Против компьютера',
-    subtitle: 'Stockfish · уровни 1–10',
+    subtitle: 'Выбор тренера · 5 стилей · 10 уровней',
   },
   {
     to: '/lessons',
@@ -31,13 +31,47 @@ const MODES = [
   },
 ];
 
-/** Лобби: онлайн крупным планом, режимы, уроки и задачи дня. */
+/** Лобби: баннер, статистика, онлайн крупным планом, режимы, уроки и задачи дня. */
 export function HomePage() {
   const user = useAuthStore((s) => s.user);
   const completedLessons = useSettingsStore((s) => s.completedLessons);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      {/* Баннер */}
+      <div className="relative overflow-hidden rounded-xl border border-edge shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+        <img
+          src="/img/hero.svg"
+          alt=""
+          className="h-52 w-full object-cover sm:h-64 md:h-72"
+          loading="eager"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-shell/95 via-shell/55 to-transparent" />
+        <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-10">
+          <h1 className="text-2xl font-extrabold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-4xl">
+            Играйте в шахматы
+          </h1>
+          <p className="mt-2 max-w-md text-sm text-ink-dim drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] sm:text-base">
+            Онлайн с рейтингом, против Stockfish с выбором тренера, уроки и разбор партий — всё в
+            одном месте.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              to="/play/online"
+              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-shell transition hover:bg-accent-strong"
+            >
+              ♟ Играть онлайн
+            </Link>
+            <Link
+              to="/lessons"
+              className="rounded-lg bg-raised/90 px-5 py-2.5 text-sm font-semibold text-ink backdrop-blur transition hover:bg-edge"
+            >
+              🎓 Начать обучение
+            </Link>
+          </div>
+        </div>
+      </div>
+
       {/* Статистика игрока / приветствие */}
       {user ? (
         <div className="grid grid-cols-3 gap-3">

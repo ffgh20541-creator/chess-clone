@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bg" cx="32%" cy="22%" r="90%">
+      <stop offset="0%" stop-color="#4d463f"/>
+      <stop offset="100%" stop-color="#211f1c"/>
+    </radialGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#33302c"/>
+      <stop offset="100%" stop-color="#232120"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="60" cy="34" r="40" fill="#e3c96b" opacity="0.10"/>
+  <!-- корона на фоне -->
+  <path d="M88 56 l6 20 6 -14 4 16 5 -22 -10 8 -4 -14 -4 12 -6 -12 -4 12 -4 -12 -10 -8 5 22 5 -16 6 14 z" fill="#e3c96b" opacity="0.16" transform="translate(-34,26) scale(0.9)"/>
+  <!-- пиджак -->
+  <path d="M20 120 Q28 84 60 82 Q92 84 100 120 Z" fill="url(#jacket)"/>
+  <path d="M50 84 h20 l-10 26 z" fill="#e8e6e3" opacity="0.14"/>
+  <path d="M20 120 Q28 84 46 83 L52 120 Z" fill="#000" opacity="0.18"/>
+  <path d="M100 120 Q92 84 74 83 L68 120 Z" fill="#000" opacity="0.18"/>
+  <!-- шея -->
+  <path d="M52 68 h16 v18 q-8 5 -16 0 z" fill="#d9a26e"/>
+  <!-- голова -->
+  <ellipse cx="60" cy="52" rx="20" ry="23" fill="#eec2a0"/>
+  <!-- серебряный пучок -->
+  <path d="M40 46 Q40 26 60 25 Q80 26 80 46 Q76 32 60 32 Q44 32 40 46 Z" fill="#cfd2d6"/>
+  <circle cx="60" cy="22" r="9" fill="#cfd2d6"/>
+  <path d="M52 27 q8 4 16 0" stroke="#a9adb3" stroke-width="1.6" fill="none"/>
+  <!-- серьги -->
+  <circle cx="39.5" cy="58" r="2" fill="#e3c96b"/>
+  <circle cx="80.5" cy="58" r="2" fill="#e3c96b"/>
+  <!-- строгие брови -->
+  <path d="M46 44 l10 2" stroke="#9aa0a6" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M74 44 l-10 2" stroke="#9aa0a6" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- глаза -->
+  <ellipse cx="51" cy="51" rx="3.2" ry="3.6" fill="#3a4a56"/>
+  <ellipse cx="69" cy="51" rx="3.2" ry="3.6" fill="#3a4a56"/>
+  <circle cx="52.1" cy="49.9" r="0.9" fill="#fff"/>
+  <circle cx="70.1" cy="49.9" r="0.9" fill="#fff"/>
+  <!-- величественная улыбка -->
+  <path d="M54 65 q6 3 12 0" stroke="#b0714a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>
